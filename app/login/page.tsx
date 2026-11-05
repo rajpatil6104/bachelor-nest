@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { Role, useAuth } from '@/lib/auth';
+import GoogleButton from '@/components/GoogleButton';
 
 function LoginForm() {
   const router = useRouter();
@@ -16,6 +17,7 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const next = searchParams.get('next') ?? '/';
   const resetDone = searchParams.get('reset') === '1';
+  const suspended = searchParams.get('suspended') === '1';
 
   // Owners and admins land on their dashboards, not the browse home
   useEffect(() => {
@@ -51,6 +53,12 @@ function LoginForm() {
       <h1 className="text-2xl font-bold">Welcome back 👋</h1>
       <p className="mt-1 text-sm text-zinc-500">Log in to your BachelorsNest account.</p>
 
+      {suspended && (
+        <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          Your account has been suspended for violating platform policy. Please contact support if you think this is a mistake.
+        </p>
+      )}
+
       {resetDone && (
         <p className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
           ✅ Password updated — log in with your new password.
@@ -83,6 +91,21 @@ function LoginForm() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
+
+      <div className="mt-6">
+        <div className="flex items-center gap-3 text-xs text-zinc-400">
+          <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          or
+          <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+        </div>
+        <div className="mt-4">
+          <GoogleButton role="tenant" />
+        </div>
+        <p className="mt-2 text-center text-xs text-zinc-400">
+          New here? Google creates a tenant account. Owners — sign up with
+          Google on the Register page instead.
+        </p>
+      </div>
 
       {demoMode && (
         <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">

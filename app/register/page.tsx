@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Role, useAuth, PENDING_KEY } from '@/lib/auth';
 import { getSupabase } from '@/lib/supabase';
+import GoogleButton from '@/components/GoogleButton';
 import {
   ensureOwnerProfile,
   getOwnerProfile,
@@ -18,8 +19,17 @@ const inputCls =
   'w-full rounded-xl border border-zinc-200 px-3 py-2.5 outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800';
 
 export default function RegisterPage() {
+  return (
+    <Suspense fallback={<p className="p-8 text-zinc-500">Loading…</p>}>
+      <RegisterForm />
+    </Suspense>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
-  const { signUp } = useAuth();
+  const searchParams = useSearchParams();
+  const { signUp, user } = useAuth();
   const [step, setStep] = useState<Step>('details');
 
   const [firstName, setFirstName] = useState('');
@@ -39,6 +49,30 @@ export default function RegisterPage() {
 
   const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
   const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+
+  // Google owner signup resumes here: Google already proved the email, so
+  // the only step left is the government-ID upload — or the pending screen
+  // if the ID was already uploaded. (The ?google=1 flag comes from
+  // /auth/callback; the email OTP flow never sets it.)
+  useEffect(() => {
+    if (searchParams.get('google') !== '1' || !user || user.role !== 'owner') return;
+    setEmail(user.email);
+    (async () => {
+      const p = await getOwnerProfile(user.id);
+      if (p?.kyc_status === 'verified') {
+        router.replace('/owner');
+        return;
+      }
+      if (p && (p.kyc_docs ?? []).length > 0) {
+        setStep('pending');
+        return;
+      }
+      setNotice(
+        "You're signed in with Google — your email is already verified. Upload your government ID to finish verification."
+      );
+      setStep('docs');
+    })();
+  }, [searchParams, user, router]);
 
   function validateDetails(): string | null {
     if (!agreed) return 'Please tick the box to accept the Terms of Use and Privacy Policy.';
@@ -389,6 +423,22 @@ export default function RegisterPage() {
                 className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
                 {busy ? 'Please wait…' : role === 'owner' ? 'Send verification code' : 'Create account'}
               </button>
+
+              <div className="flex items-center gap-3 pt-1 text-xs text-zinc-400">
+                <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+                or
+                <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+              </div>
+              <GoogleButton
+                role={role}
+                label={role === 'owner' ? 'Continue with Google as owner' : 'Continue with Google'}
+              />
+              {role === 'owner' && (
+                <p className="text-center text-xs text-zinc-400">
+                  With Google, your email is already verified — you&apos;ll only
+                  need to upload your government ID.
+                </p>
+              )}
             </form>
           )}
 
@@ -459,6 +509,12 @@ export default function RegisterPage() {
               {error && (
                 <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
                   {error}
+                </p>
+              )}
+
+              {notice && (
+                <p className="rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950 dark:text-green-300">
+                  {notice}
                 </p>
               )}
 
