@@ -53,36 +53,47 @@ export default function ListingsMap({ listings }: { listings: Listing[] }) {
       let count = 0;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const bounds: any[] = [];
-      for (const l of listings) {
-        const coords = await resolveListingCoords(l);
-        if (cancelled) return;
-        if (!coords) continue;
-        const rent = minRent(l);
-        const beds = listingAvailableBeds(l);
-        const icon = L.divIcon({
-          className: 'bn-pin-wrap',
-          html: `<div class="bn-pin">₹${rent.toLocaleString('en-IN')}</div>`,
-        });
-        const marker = L.marker([coords.lat, coords.lng], { icon }).addTo(layer);
-        marker.bindPopup(
-          `<div style="min-width:190px;font-family:Arial,sans-serif;">` +
-            (l.photos[0]
-              ? `<img src="${escHtml(l.photos[0])}" alt="" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;" />`
-              : '') +
-            `<b style="font-size:14px;">${escHtml(l.title)}</b><br/>` +
-            `<span style="color:#666;font-size:12px;">${escHtml(l.locality)}, ${escHtml(l.city)}</span><br/>` +
-            `<span style="color:${beds > 0 ? '#059669' : '#dc2626'};font-weight:600;font-size:12px;">` +
-            `${beds} ${l.type === 'flat' ? 'spaces' : 'beds'} available</span>` +
-            `<span style="font-size:12px;"> · ₹${rent.toLocaleString('en-IN')}/mo</span><br/>` +
-            `<a href="/listing/${l.id}" style="color:#0e7490;font-weight:600;font-size:13px;">View stay →</a>` +
-            `</div>`
+      try {
+        // Resolve in parallel (the geo queue in lib/geo.ts still spaces the
+        // Nominatim requests ~1.1s apart); each lookup now times out at 8s,
+        // so one hung lookup can no longer stall the whole map, and the
+        // "Locating stays…" state always clears in the finally below.
+        const resolved = await Promise.all(
+          listings.map(async (l) => ({ l, coords: await resolveListingCoords(l) }))
         );
-        bounds.push([coords.lat, coords.lng]);
-        count++;
+        if (cancelled) return;
+        for (const { l, coords } of resolved) {
+          if (!coords) continue;
+          const rent = minRent(l);
+          const beds = listingAvailableBeds(l);
+          const icon = L.divIcon({
+            className: 'bn-pin-wrap',
+            html: `<div class="bn-pin">₹${rent.toLocaleString('en-IN')}</div>`,
+          });
+          const marker = L.marker([coords.lat, coords.lng], { icon }).addTo(layer);
+          marker.bindPopup(
+            `<div style="min-width:190px;font-family:Arial,sans-serif;">` +
+              (l.photos[0]
+                ? `<img src="${escHtml(l.photos[0])}" alt="" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;" />`
+                : '') +
+              `<b style="font-size:14px;">${escHtml(l.title)}</b><br/>` +
+              `<span style="color:#666;font-size:12px;">${escHtml(l.locality)}, ${escHtml(l.city)}</span><br/>` +
+              `<span style="color:${beds > 0 ? '#059669' : '#dc2626'};font-weight:600;font-size:12px;">` +
+              `${beds} ${l.type === 'flat' ? 'spaces' : 'beds'} available</span>` +
+              `<span style="font-size:12px;"> · ₹${rent.toLocaleString('en-IN')}/mo</span><br/>` +
+              `<a href="/listing/${l.id}" style="color:#0e7490;font-weight:600;font-size:13px;">View stay →</a>` +
+              `</div>`
+          );
+          bounds.push([coords.lat, coords.lng]);
+          count++;
+        }
+      } finally {
+        if (!cancelled) {
+          setPlaced(count);
+          setLocating(false);
+        }
       }
       if (cancelled) return;
-      setPlaced(count);
-      setLocating(false);
       if (bounds.length === 1) {
         map.setView(bounds[0], 14);
       } else if (bounds.length > 1) {

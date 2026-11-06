@@ -44,9 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Ensure a row exists in public.profiles for this auth user
   async function ensureProfile(sb: any, authId: string, email: string, displayName?: string): Promise<AuthUser> {
-    const { data } = await sb.from('profiles').select('*').eq('id', authId).single();
+    const { data, error } = await sb.from('profiles').select('*').eq('id', authId).maybeSingle();
     if (data) {
       return { id: data.id, email, name: data.full_name ?? email, role: data.role };
+    }
+    if (error) {
+      // The profile read itself failed (RLS / network) — that is NOT proof
+      // the row is missing. Never upsert here: a blind upsert would
+      // overwrite the stored role (e.g. owner -> 'tenant') and, on sign-in,
+      // silently defeat the suspension check. Return an in-memory user
+      // only and leave the database row untouched.
+      return { id: authId, email, name: displayName ?? email.split('@')[0], role: 'tenant' };
     }
     let pending: { name: string; role: Role; phone?: string } | null = null;
     try {
@@ -149,20 +157,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) return { ok: false, message: error.message };
     const u = data.session.user;
     const authUser = await ensureProfile(sb, u.id, u.email ?? '');
+    // Suspended owners are locked out entirely (policy enforcement).
+    // Checked on every sign-in, not only when the role reads as 'owner':
+    // a failed profile read must never be able to hide a suspension.
+    if (await getOwnerSuspended(authUser.id)) {
+      await sb.auth.signOut();
+      setUser(null);
+      return {
+        ok: false,
+        message:
+          'Your account has been suspended for violating platform policy. Please contact support if you think this is a mistake.',
+      };
+    }
     // Owners can't log in until an admin verifies their ID
     if (authUser.role === 'owner') {
       const profile = await getOwnerProfile(authUser.id);
       if (profile) {
-        // Suspended owners are locked out entirely (policy enforcement)
-        if (await getOwnerSuspended(authUser.id)) {
-          await sb.auth.signOut();
-          setUser(null);
-          return {
-            ok: false,
-            message:
-              'Your account has been suspended for violating platform policy. Please contact support if you think this is a mistake.',
-          };
-        }
         if (profile.kyc_status !== 'verified') {
           await sb.auth.signOut();
           setUser(null);

@@ -36,10 +36,15 @@ async function fetchNominatim(query: string): Promise<Coords | null> {
     const wait = Math.max(0, 1100 - (Date.now() - lastRun));
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastRun = Date.now();
+    // A hung lookup used to stall the whole geocode queue (and the map)
+    // forever — one slow Nominatim response blocked every listing after it.
+    // Cap each lookup at 8s; a timeout resolves as "not located", cached.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(query)}`,
-        { headers: { Accept: 'application/json' } }
+        { headers: { Accept: 'application/json' }, signal: controller.signal }
       );
       if (!res.ok) return null;
       const data = (await res.json()) as { lat: string; lon: string }[];
@@ -47,6 +52,8 @@ async function fetchNominatim(query: string): Promise<Coords | null> {
       return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   };
   const result = queue.then(run, run);
