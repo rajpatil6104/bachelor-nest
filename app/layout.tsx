@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -7,14 +7,21 @@ import CookieConsent from "@/components/CookieConsent";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
 
-const geistSans = Geist({
+// Self-hosted Geist (was next/font/google): the Google Fonts download
+// fails offline and only warns, but self-hosting means dev works fully
+// offline and production never depends on fonts.googleapis.com.
+const geistSans = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
 function siteBase(): URL {
@@ -65,6 +72,22 @@ export const metadata: Metadata = {
 // Sets the theme class before first paint to avoid a light/dark flash
 const themeScript = `try{var t=localStorage.getItem('bn-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}`;
 
+// Inline script that runs synchronously during HTML parsing (see Next.js
+// "Preventing flash before hydration" guide). The type switch silences
+// React's dev warning about <script> tags rendered by components: the
+// server emits text/javascript (executes on hard load) while the client
+// render emits text/plain (ignored on soft navigations), and
+// suppressHydrationWarning accepts the mismatch.
+function InlineScript({ html }: { html: string }) {
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -73,7 +96,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <InlineScript html={themeScript} />
       </head>
       <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-navy-950 dark:text-zinc-100">
         <ThemeProvider>

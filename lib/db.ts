@@ -38,22 +38,48 @@ export function applyDemoListingState(listings: Listing[]): Listing[] {
     .filter((l) => !deleted.has(l.id) && !deletedOwners.has(l.owner_id))
     .map((l) => edits[l.id] ?? l);
 }
+// True when a Supabase call failed because the network is down (offline
+// dev, DNS failure, connection refused) rather than because the query
+// itself was wrong. Offline the home/search pages used to 500 with
+// "TypeError: fetch failed ... ENOTFOUND <supabase-host>" — now those
+// reads fall back to demo data instead of crashing the page.
+function isNetworkError(err: unknown): boolean {
+  const text = `${(err as { message?: unknown } | null)?.message ?? ''} ${
+    (err as { details?: unknown } | null)?.details ?? ''
+  }`;
+  return /fetch failed|Failed to fetch|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|NetworkError|Network request failed/i.test(
+    text
+  );
+}
+
+function demoListings(filters: SearchFilters = {}): Listing[] {
+  return withDemoRatings(hideDemoSuspendedOwners(applyDemoListingState(filterMock(filters))));
+}
+
 export async function getListings(filters: SearchFilters = {}): Promise<Listing[]> {
   const sb = getSupabase();
   if (sb) {
-    let q = sb.from('listings').select('*, rooms(*)').eq('status', 'approved');
-    if (filters.city) q = q.ilike('city', `%${filters.city}%`);
-    if (filters.type) q = q.eq('type', filters.type);
-    const { data, error } = await q;
-    if (error) throw error;
-    let listings = (data ?? []) as Listing[];
-    if (filters.maxBudget)
-      listings = listings.filter((l) => l.rooms.some((r) => r.rent_per_bed <= filters.maxBudget!));
-    if (filters.roomType)
-      listings = listings.filter((l) => l.rooms.some((r) => r.room_type === filters.roomType));
-    return withLiveRatings(sb, listings);
+    try {
+      let q = sb.from('listings').select('*, rooms(*)').eq('status', 'approved');
+      if (filters.city) q = q.ilike('city', `%${filters.city}%`);
+      if (filters.type) q = q.eq('type', filters.type);
+      const { data, error } = await q;
+      if (error) throw error;
+      let listings = (data ?? []) as Listing[];
+      if (filters.maxBudget)
+        listings = listings.filter((l) => l.rooms.some((r) => r.rent_per_bed <= filters.maxBudget!));
+      if (filters.roomType)
+        listings = listings.filter((l) => l.rooms.some((r) => r.room_type === filters.roomType));
+      return await withLiveRatings(sb, listings);
+    } catch (err) {
+      // Offline (or Supabase unreachable): show demo stays instead of 500ing.
+      // Any other error (bad query, RLS misconfiguration) still throws so
+      // real bugs stay visible instead of silently serving mock data.
+      if (isNetworkError(err)) return demoListings(filters);
+      throw err;
+    }
   }
-  return withDemoRatings(hideDemoSuspendedOwners(applyDemoListingState(filterMock(filters))));
+  return demoListings(filters);
 }
 
 export async function getListing(id: string): Promise<Listing | null> {

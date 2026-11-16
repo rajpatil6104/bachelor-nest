@@ -4,9 +4,14 @@ import type { NextConfig } from "next";
 // - Supabase API + realtime (https/wss) and Nominatim geocoding (connect)
 // - Listing photos from Supabase Storage and OpenStreetMap tiles (img https:)
 // - Inline scripts/styles that Next.js and the no-flash theme script need
+// React needs eval() in development mode for its debugging features
+// (reconstructing server call stacks in the browser), so the CSP allows
+// 'unsafe-eval' in dev only — production never needs it, and the live
+// security headers stay exactly as verified on 2026-11-05.
+const isDev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
