@@ -18,6 +18,49 @@ type Step = 'details' | 'otp' | 'docs' | 'pending';
 const inputCls =
   'w-full rounded-xl border border-zinc-200 px-3 py-2.5 outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800';
 
+// Progress pills for the owner verification steps, as in Figma frames
+// 07–09: done steps are teal-filled, the current step is teal-outlined,
+// upcoming steps are grey-outlined.
+function StepPills({ step }: { step: 'otp' | 'docs' | 'pending' }) {
+  const pills =
+    step === 'pending'
+      ? [
+          { label: 'Details ✓', state: 'done' },
+          { label: 'Email verified ✓', state: 'done' },
+          { label: 'ID uploaded ✓', state: 'done' },
+          { label: 'Approval pending', state: 'active' },
+        ]
+      : step === 'otp'
+        ? [
+            { label: '1 · Details ✓', state: 'done' },
+            { label: '2 · Email OTP', state: 'active' },
+            { label: '3 · Upload ID', state: 'todo' },
+          ]
+        : [
+            { label: '1 · Details ✓', state: 'done' },
+            { label: '2 · Email OTP ✓', state: 'done' },
+            { label: '3 · Upload ID', state: 'active' },
+          ];
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
+      {pills.map((p) => (
+        <span
+          key={p.label}
+          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+            p.state === 'done'
+              ? 'bg-brand-600 text-white'
+              : p.state === 'active'
+                ? 'border border-brand-600 text-brand-700 dark:text-brand-300'
+                : 'border border-zinc-300 text-zinc-500 dark:border-zinc-700 dark:text-zinc-400'
+          }`}
+        >
+          {p.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function RegisterPage() {
   return (
     <Suspense fallback={<p className="p-8 text-zinc-500">Loading…</p>}>
@@ -316,13 +359,20 @@ function RegisterForm() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
+      <Link href="/" className="mb-6 flex items-center justify-center gap-2">
+        <img src="/logo.png" alt="BachelorsNest logo" className="h-10 w-auto" />
+        <span className="text-xl font-bold tracking-tight text-navy-900 dark:text-white">
+          Bachelors<span className="text-brand-600 dark:text-brand-400">Nest</span>
+        </span>
+      </Link>
       {step === 'pending' ? (
         <div className="text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-4xl dark:bg-amber-900">
+          <StepPills step="pending" />
+          <div className="mx-auto mt-6 flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-4xl dark:bg-amber-900">
             ⏳
           </div>
           <h1 className="mt-4 text-2xl font-bold">You're on the list!</h1>
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
             We've received your details and ID proof. Our team will verify them —
             once approved, we'll email you at <b>{email.trim()}</b> and you can log in
             and add your stays.
@@ -333,11 +383,20 @@ function RegisterForm() {
           >
             Back to home
           </Link>
+          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 text-left dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="font-bold">What happens next</h2>
+            <ol className="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-300">
+              <li>1 · Our team reviews your ID — within 24–48 hours</li>
+              <li>2 · We email you once you&apos;re approved</li>
+              <li>3 · Log in and add your stays</li>
+            </ol>
+          </div>
         </div>
       ) : (
         <>
-          <h1 className="text-2xl font-bold">Create your account 🎉</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          {(step === 'otp' || step === 'docs') && <StepPills step={step} />}
+          <h1 className="text-center text-2xl font-bold">Create your account 🎉</h1>
+          <p className="mt-1 text-center text-sm text-zinc-500 dark:text-zinc-400">
             {role === 'owner' && step !== 'details'
               ? 'Owner verification — step ' + (step === 'otp' ? '2' : '3') + ' of 3'
               : 'One account — pick how you\'ll use BachelorsNest.'}
@@ -348,49 +407,93 @@ function RegisterForm() {
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { v: 'tenant', icon: '🏠', label: 'I need a stay' },
-                    { v: 'owner', icon: '🔑', label: 'I own a property' },
+                    { v: 'tenant', label: "I'm a Tenant", sub: 'Find a stay' },
+                    { v: 'owner', label: "I'm a Owner", sub: 'List my property' },
                   ] as const
                 ).map((o) => (
                   <button
                     type="button"
                     key={o.v}
                     onClick={() => setRole(o.v)}
-                    className={`rounded-xl border-2 px-4 py-3 text-sm font-semibold transition ${
+                    className={`rounded-xl border-2 px-4 py-3 text-left transition ${
                       role === o.v
-                        ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950'
+                        ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300'
                         : 'border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300'
                     }`}
                   >
-                    <span className="text-xl">{o.icon}</span>
-                    <br />
-                    {o.label}
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      <span
+                        className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
+                          role === o.v ? 'border-brand-600' : 'border-zinc-300 dark:border-zinc-600'
+                        }`}
+                      >
+                        {role === o.v && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+                      </span>
+                      {o.label}
+                    </span>
+                    <span className="mt-1 block pl-6 text-xs text-zinc-500 dark:text-zinc-400">{o.sub}</span>
                   </button>
                 ))}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <input required value={firstName} onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="First name" className={inputCls} />
-                <input required value={lastName} onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Last name" className={inputCls} />
+                <div>
+                  <label htmlFor="reg-first" className="mb-1.5 block text-sm font-semibold">
+                    First name
+                  </label>
+                  <input id="reg-first" required value={firstName} onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="First name" className={inputCls} />
+                </div>
+                <div>
+                  <label htmlFor="reg-last" className="mb-1.5 block text-sm font-semibold">
+                    Last name
+                  </label>
+                  <input id="reg-last" required value={lastName} onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Last name" className={inputCls} />
+                </div>
               </div>
-              <input required value={phone} onChange={(e) => setPhone(e.target.value)}
-                placeholder="Mobile number" inputMode="numeric" className={inputCls} />
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address" className={inputCls} />
-              <input type="password" required minLength={6} value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password (min 6 characters)" className={inputCls} />
-              <input type="password" required value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Confirm password" className={inputCls} />
+              <div>
+                <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-semibold">
+                  Mobile number
+                </label>
+                <input id="reg-phone" required value={phone} onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Mobile number" inputMode="numeric" className={inputCls} />
+              </div>
+              <div>
+                <label htmlFor="reg-email" className="mb-1.5 block text-sm font-semibold">
+                  Email address
+                </label>
+                <input id="reg-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email address" className={inputCls} />
+              </div>
+              <div>
+                <label htmlFor="reg-password" className="mb-1.5 block text-sm font-semibold">
+                  Password
+                </label>
+                <input id="reg-password" type="password" required minLength={6} value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password (min 6 characters)" className={inputCls} />
+              </div>
+              <div>
+                <label htmlFor="reg-confirm" className="mb-1.5 block text-sm font-semibold">
+                  Confirm password
+                </label>
+                <input id="reg-confirm" type="password" required value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  placeholder="Confirm password" className={inputCls} />
+              </div>
 
               {role === 'owner' && (
-                <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                  🛡️ Owners verify their email with an OTP and upload a government ID.
-                  You can log in after our team approves you.
-                </p>
+                <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm dark:bg-brand-950">
+                  <p className="font-semibold text-brand-800 dark:text-brand-200">
+                    Owner verification — 3 steps
+                  </p>
+                  <ol className="mt-1 space-y-0.5 text-brand-700 dark:text-brand-300">
+                    <li>1 · Verify email with a 6-digit code</li>
+                    <li>2 · Upload a government ID</li>
+                    <li>3 · Admin approval — then you can list</li>
+                  </ol>
+                </div>
               )}
 
               <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-300">
@@ -472,6 +575,7 @@ function RegisterForm() {
                 className="w-full text-sm font-medium text-brand-600 hover:underline disabled:opacity-50">
                 Didn't get it? Resend code
               </button>
+              <p className="text-center text-xs text-zinc-400">Code expires in 10 minutes.</p>
             </form>
           )}
 

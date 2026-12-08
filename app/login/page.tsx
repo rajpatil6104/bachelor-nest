@@ -50,8 +50,14 @@ function LoginForm() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold">Welcome back 👋</h1>
-      <p className="mt-1 text-sm text-zinc-500">Log in to your BachelorsNest account.</p>
+      <Link href="/" className="mb-6 flex items-center justify-center gap-2">
+        <img src="/logo.png" alt="BachelorsNest logo" className="h-10 w-auto" />
+        <span className="text-xl font-bold tracking-tight text-navy-900 dark:text-white">
+          Bachelors<span className="text-brand-600 dark:text-brand-400">Nest</span>
+        </span>
+      </Link>
+      <h1 className="text-center text-2xl font-bold">Welcome back 👋</h1>
+      <p className="mt-1 text-center text-sm text-zinc-500 dark:text-zinc-400">Log in to your BachelorsNest account.</p>
 
       {suspended && (
         <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -65,15 +71,41 @@ function LoginForm() {
         </p>
       )}
 
+      <div className="mt-6">
+        <GoogleButton role="tenant" />
+        <p className="mt-2 text-center text-xs text-zinc-400">
+          New here? Google creates a tenant account. Owners — sign up with
+          Google on the Register page instead.
+        </p>
+      </div>
+
+      <div className="mt-6 flex items-center gap-3 text-xs text-zinc-400">
+        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+        or log in with email
+        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+      </div>
+
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <input
-          type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email address" className={inputCls}
-        />
-        <input
-          type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password" className={inputCls}
-        />
+        <div>
+          <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold">
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email address" className={inputCls}
+          />
+        </div>
+        <div>
+          <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold">
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password" className={inputCls}
+          />
+        </div>
         <div className="text-right">
           <Link href="/forgot-password" className="text-sm font-medium text-brand-600 hover:underline">
             Forgot password?
@@ -91,21 +123,6 @@ function LoginForm() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
-
-      <div className="mt-6">
-        <div className="flex items-center gap-3 text-xs text-zinc-400">
-          <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-          or
-          <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-        </div>
-        <div className="mt-4">
-          <GoogleButton role="tenant" />
-        </div>
-        <p className="mt-2 text-center text-xs text-zinc-400">
-          New here? Google creates a tenant account. Owners — sign up with
-          Google on the Register page instead.
-        </p>
-      </div>
 
       {demoMode && (
         <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
@@ -133,10 +150,10 @@ function LoginForm() {
         </div>
       )}
 
-      <p className="mt-6 text-center text-sm text-zinc-500">
+      <p className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
         New here?{' '}
         <Link href="/register" className="font-medium text-brand-600 hover:underline">
-          Create an account
+          Create an account →
         </Link>
       </p>
     </div>

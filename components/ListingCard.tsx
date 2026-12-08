@@ -28,7 +28,13 @@ export default function ListingCard({ listing, index = 0 }: { listing: Listing; 
             className="h-full w-full object-cover transition group-hover:scale-105"
           />
         ) : (
-          <span className="text-5xl opacity-80">🏠</span>
+          // Figma placeholder: the listing name over the brand gradient.
+          <span className="px-4 text-center">
+            <span className="block text-base font-bold text-white">{listing.title}</span>
+            <span className="mt-0.5 block text-xs text-white/80">
+              {listing.locality}, {listing.city}
+            </span>
+          </span>
         )}
         <div className="absolute right-3 top-3">
           <FavoriteButton listingId={listing.id} />

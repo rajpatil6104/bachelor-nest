@@ -46,7 +46,7 @@ export default function AdminActivity() {
   if (!loaded || actions.length === 0) return null;
 
   return (
-    <div className="mt-10">
+    <div id="activity" className="mt-10 scroll-mt-24">
       <h2 className="text-lg font-semibold">Admin activity</h2>
       <p className="mt-0.5 text-sm text-zinc-500">
         The latest moderation actions and who took them.

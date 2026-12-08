@@ -40,19 +40,23 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
 // Contact details are optional: set NEXT_PUBLIC_CONTACT_EMAIL /
 // NEXT_PUBLIC_CONTACT_PHONE in .env.local and they appear here as
 // tappable tel:/mailto: links. Nothing fake is ever shown.
+// The footer is always deep navy (#042433) in the Figma design, in both
+// light and dark mode — it is not a white card in light mode.
 export default function Footer() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   const phone = process.env.NEXT_PUBLIC_CONTACT_PHONE;
 
   return (
-    <footer className="border-t border-zinc-200 bg-white dark:border-zinc-800 dark:bg-navy-950">
+    <footer className="bg-navy-950 text-zinc-300">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
           <Link href="/" className="inline-flex items-center gap-2">
             <img src="/logo.png" alt="BachelorsNest logo" className="h-9 w-auto" />
-            <span className="text-lg font-bold">BachelorsNest</span>
+            <span className="text-lg font-bold text-white">
+              Bachelors<span className="text-brand-400">Nest</span>
+            </span>
           </Link>
-          <p className="mt-3 max-w-xs text-sm text-zinc-500">
+          <p className="mt-3 max-w-xs text-sm text-zinc-400">
             Bachelor-friendly PGs, hostels, rooms and flats across India — live
             vacancies, zero brokerage, direct from owners.
           </p>
@@ -63,7 +67,7 @@ export default function Footer() {
                   📞{' '}
                   <a
                     href={`tel:${phone.replace(/[\s()-]/g, '')}`}
-                    className="font-medium text-brand-700 hover:underline dark:text-brand-400"
+                    className="font-medium text-brand-300 hover:underline"
                   >
                     {phone}
                   </a>
@@ -74,7 +78,7 @@ export default function Footer() {
                   ✉️{' '}
                   <a
                     href={`mailto:${email}`}
-                    className="font-medium text-brand-700 hover:underline dark:text-brand-400"
+                    className="font-medium text-brand-300 hover:underline"
                   >
                     {email}
                   </a>
@@ -82,20 +86,18 @@ export default function Footer() {
               )}
             </div>
           )}
+          <p className="mt-4 text-sm text-zinc-500">
+            © <CopyrightYear /> BachelorsNest
+          </p>
         </div>
 
         {COLUMNS.map((col) => (
           <nav key={col.heading} aria-label={col.heading}>
-            <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-400">
-              {col.heading}
-            </h3>
+            <h3 className="text-sm font-bold text-white">{col.heading}</h3>
             <ul className="mt-3 space-y-2 text-sm">
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    className="text-zinc-600 hover:text-brand-600 hover:underline dark:text-zinc-300"
-                  >
+                  <Link href={l.href} className="text-zinc-400 hover:text-white hover:underline">
                     {l.label}
                   </Link>
                 </li>
@@ -105,9 +107,10 @@ export default function Footer() {
         ))}
       </div>
 
-      <div className="border-t border-zinc-200 px-4 py-4 text-center text-sm text-zinc-500 dark:border-zinc-800">
-        © <CopyrightYear /> BachelorsNest. All rights reserved. · Built for
-        bachelors, by a bachelor 🏠
+      <div className="border-t border-white/10 px-4 py-4">
+        <p className="mx-auto max-w-6xl text-right text-sm text-zinc-500">
+          bachelor-nest.vercel.app
+        </p>
       </div>
     </footer>
   );

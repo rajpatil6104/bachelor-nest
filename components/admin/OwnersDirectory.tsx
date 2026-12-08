@@ -194,7 +194,7 @@ export default function OwnersDirectory() {
   }
 
   return (
-    <div className="mt-10">
+    <div id="owners" className="mt-10 scroll-mt-24">
       <h2 className="text-xl font-bold">👥 Owners</h2>
       <p className="mt-1 text-sm text-zinc-500">
         Every owner on the platform. Open one to see their listings and documents,

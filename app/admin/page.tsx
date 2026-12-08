@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getPendingListings, setListingStatus } from '@/lib/db';
+import { getPendingListings, getReports, getAdminOwners, setListingStatus, type AdminOwner } from '@/lib/db';
+import type { ListingReport } from '@/lib/types';
 import { notifyEvent } from '@/lib/notify';
 import { useAuth } from '@/lib/auth';
 import KycReview from '@/components/admin/KycReview';
@@ -14,13 +15,14 @@ import {
   Listing,
   ROOM_LABELS,
   TYPE_LABELS,
-  availableBeds,
 } from '@/lib/types';
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [listings, setListings] = useState<Listing[]>([]);
+  const [reports, setReports] = useState<ListingReport[]>([]);
+  const [owners, setOwners] = useState<AdminOwner[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<string | null>(null);
 
@@ -35,7 +37,64 @@ export default function AdminPage() {
     getPendingListings()
       .then(setListings)
       .finally(() => setLoading(false));
+    // Stat cards only — the sections below fetch their own rows.
+    getReports()
+      .then(setReports)
+      .catch(() => setReports([]));
+    getAdminOwners()
+      .then(setOwners)
+      .catch(() => setOwners([]));
   }, [user]);
+
+  const stats = (() => {
+    const openReports = reports.filter((r) => r.status === 'open');
+    const resolved = reports.filter((r) => r.status !== 'open');
+    const oldestPending =
+      listings.length > 0
+        ? listings
+            .map((l) => (l.created_at ? new Date(l.created_at).getTime() : NaN))
+            .filter((t) => !Number.isNaN(t))
+            .sort((a, b) => a - b)[0]
+        : undefined;
+    const lastResolved =
+      resolved.length > 0
+        ? resolved
+            .map((r) => new Date(r.created_at).getTime())
+            .filter((t) => !Number.isNaN(t))
+            .sort((a, b) => b - a)[0]
+        : undefined;
+    const fmt = (t?: number) =>
+      t
+        ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        : undefined;
+    const totalListings = owners.reduce((s, o) => s + o.listings.length, 0);
+    const liveListings = owners.reduce((s, o) => s + o.liveCount, 0);
+    const pendingListings = owners.reduce((s, o) => s + o.pendingCount, 0);
+    return [
+      {
+        label: 'Pending review',
+        value: String(listings.length),
+        caption: oldestPending ? `Oldest: ${fmt(oldestPending)}` : 'Nothing waiting',
+      },
+      {
+        label: 'Open reports',
+        value: String(openReports.length),
+        caption: lastResolved ? `Last resolved ${fmt(lastResolved)}` : 'No reports yet',
+      },
+      {
+        label: 'Total owners',
+        value: String(owners.length),
+        caption: `${owners.filter((o) => o.kyc_status === 'verified').length} verified · ${
+          owners.filter((o) => o.kyc_status === 'pending').length
+        } pending KYC`,
+      },
+      {
+        label: 'Total listings',
+        value: String(totalListings),
+        caption: `${liveListings} live · ${pendingListings} pending`,
+      },
+    ];
+  })();
 
   async function moderate(id: string, status: 'approved' | 'rejected') {
     setActing(id);
@@ -72,12 +131,30 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold">Review listings</h1>
-      <p className="mt-1 text-sm text-zinc-500">
-        {listings.length} propert{listings.length === 1 ? 'y' : 'ies'} waiting for verification.
-        Approved listings go live instantly.
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <h1 className="text-3xl font-bold">Admin dashboard</h1>
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        Review listings, verify owners and keep BachelorsNest safe.
       </p>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">{s.label}</p>
+            <p className="mt-1 text-3xl font-bold">{s.value}</p>
+            <p className="mt-1 text-xs text-zinc-400">{s.caption}</p>
+          </div>
+        ))}
+      </div>
+
+      <div id="review-queue" className="mt-8 scroll-mt-24">
+        <h2 className="text-lg font-bold">Review queue</h2>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+          {listings.length === 0
+            ? 'Nothing waiting for review'
+            : `${listings.length} propert${listings.length === 1 ? 'y' : 'ies'} waiting for verification. Approved listings go live instantly.`}
+        </p>
+      </div>
 
       <KycReview />
       <ReportsReview />
@@ -85,10 +162,10 @@ export default function AdminPage() {
       <AdminActivity />
 
       {listings.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 p-12 text-center">
+        <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 p-12 text-center dark:border-zinc-700">
           <div className="text-5xl">✅</div>
           <p className="mt-3 font-medium">All caught up!</p>
-          <p className="text-sm text-zinc-500">No pending listings right now.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No pending listings right now.</p>
         </div>
       ) : (
         <div className="mt-6 space-y-6">

@@ -55,7 +55,7 @@ export default function ReportsReview() {
   if (reports.length === 0) return null;
 
   return (
-    <section className="mt-10">
+    <section id="reports" className="mt-10 scroll-mt-24">
       <h2 className="text-xl font-bold">
         🚩 Listing reports{' '}
         <span className="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-900 dark:text-red-200">
