@@ -61,6 +61,174 @@ function StepPills({ step }: { step: 'otp' | 'docs' | 'pending' }) {
   );
 }
 
+// Tenant / owner role picker, as in Figma frame 05 — shared by the email
+// signup form and the Google "complete your registration" form.
+function RolePicker({ role, setRole }: { role: Role; setRole: (r: Role) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {(
+        [
+          { v: 'tenant', label: "I'm a Tenant", sub: 'Find a stay' },
+          { v: 'owner', label: "I'm a Owner", sub: 'List my property' },
+        ] as const
+      ).map((o) => (
+        <button
+          type="button"
+          key={o.v}
+          onClick={() => setRole(o.v)}
+          className={`rounded-xl border-2 px-4 py-3 text-left transition ${
+            role === o.v
+              ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300'
+              : 'border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300'
+          }`}
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <span
+              className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
+                role === o.v ? 'border-brand-600' : 'border-zinc-300 dark:border-zinc-600'
+              }`}
+            >
+              {role === o.v && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+            </span>
+            {o.label}
+          </span>
+          <span className="mt-1 block pl-6 text-xs text-zinc-500 dark:text-zinc-400">{o.sub}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+import type { AuthUser } from '@/lib/auth';
+
+// "Complete your registration" — shown instead of the email signup form
+// when the session's Google email has no profile row yet (login-mode
+// Google sign-in). Name is prefilled from the Google account via the
+// useState initializers (no effect needed — this only mounts once the
+// user is loaded). Tenants finish here; owners go on to the ID upload.
+function CompleteRegistrationForm({ user, onComplete }: { user: AuthUser; onComplete: (role: Role) => void }) {
+  const { completeRegistration } = useAuth();
+  const parts = (user.name ?? '').split(' ').filter(Boolean);
+  const [firstName, setFirstName] = useState(parts[0] ?? '');
+  const [lastName, setLastName] = useState(parts.slice(1).join(' '));
+  const [phone, setPhone] = useState('');
+  const [role, setRole] = useState<Role>('tenant');
+  const [agreed, setAgreed] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const name = `${firstName.trim()} ${lastName.trim()}`.trim();
+    if (!name) {
+      setError('Please enter your name.');
+      return;
+    }
+    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+    if (cleanPhone && !/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!agreed) {
+      setError('Please tick the box to accept the Terms of Use and Privacy Policy.');
+      return;
+    }
+    setError('');
+    setBusy(true);
+    const res = await completeRegistration(name, role, cleanPhone || undefined);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.message ?? 'Could not complete registration. Please try again.');
+      return;
+    }
+    onComplete(role);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <p className="text-sm text-zinc-500">
+        You&apos;re signed in with Google as <b>{user.email}</b>. Finish setting
+        up your account — pick how you&apos;ll use BachelorsNest.
+      </p>
+      <RolePicker role={role} setRole={setRole} />
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="reg-first" className="mb-1.5 block text-sm font-semibold">
+            First name
+          </label>
+          <input id="reg-first" required value={firstName} onChange={(e) => setFirstName(e.target.value)}
+            placeholder="First name" className={inputCls} />
+        </div>
+        <div>
+          <label htmlFor="reg-last" className="mb-1.5 block text-sm font-semibold">
+            Last name
+          </label>
+          <input id="reg-last" required value={lastName} onChange={(e) => setLastName(e.target.value)}
+            placeholder="Last name" className={inputCls} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-semibold">
+          Mobile number (optional)
+        </label>
+        <input id="reg-phone" value={phone} onChange={(e) => setPhone(e.target.value)}
+          placeholder="Mobile number (optional)" inputMode="numeric" className={inputCls} />
+      </div>
+      {role === 'owner' && (
+        <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm dark:bg-brand-950">
+          <p className="font-semibold text-brand-800 dark:text-brand-200">
+            Owner verification — 3 steps
+          </p>
+          <ol className="mt-1 space-y-0.5 text-brand-700 dark:text-brand-300">
+            <li>1 · Email already verified with Google</li>
+            <li>2 · Upload a government ID</li>
+            <li>3 · Admin approval — then you can list</li>
+          </ol>
+        </div>
+      )}
+      {error && (
+        <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          {error}
+        </p>
+      )}
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-300">
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+        />
+        <span>
+          I agree to the{' '}
+          <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline dark:text-brand-400">
+            Terms of Use
+          </a>{' '}
+          and{' '}
+          <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline dark:text-brand-400">
+            Privacy Policy
+          </a>
+          .
+        </span>
+      </label>
+      <button type="submit" disabled={busy || !agreed}
+        className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">
+        {busy ? 'Please wait…' : role === 'owner' ? 'Continue to ID upload' : 'Complete registration'}
+      </button>
+      {!agreed && (
+        <p className="text-center text-xs text-zinc-400">
+          Tick the box above to accept the Terms of Use and Privacy Policy to complete your registration.
+        </p>
+      )}
+      {role === 'owner' && (
+        <p className="text-center text-xs text-zinc-400">
+          With Google, your email is already verified — you&apos;ll only
+          need to upload your government ID.
+        </p>
+      )}
+    </form>
+  );
+}
+
 export default function RegisterPage() {
   return (
     <Suspense fallback={<p className="p-8 text-zinc-500">Loading…</p>}>
@@ -74,6 +242,11 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const { signUp, user } = useAuth();
   const [step, setStep] = useState<Step>('details');
+
+  // True when the session's Google email has no profile row yet (login-mode
+  // Google sign-in): this page shows the "complete your registration"
+  // form instead of the email signup form.
+  const needsReg = user?.needsRegistration === true;
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -374,7 +547,7 @@ function RegisterForm() {
           <h1 className="mt-4 text-2xl font-bold">You're on the list!</h1>
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
             We've received your details and ID proof. Our team will verify them —
-            once approved, we'll email you at <b>{email.trim()}</b> and you can log in
+            once approved, we'll email you at <b>{email.trim() || user?.email || ''}</b> and you can log in
             and add your stays.
           </p>
           <Link
@@ -397,44 +570,29 @@ function RegisterForm() {
           {(step === 'otp' || step === 'docs') && <StepPills step={step} />}
           <h1 className="text-center text-2xl font-bold">Create your account 🎉</h1>
           <p className="mt-1 text-center text-sm text-zinc-500 dark:text-zinc-400">
-            {role === 'owner' && step !== 'details'
-              ? 'Owner verification — step ' + (step === 'otp' ? '2' : '3') + ' of 3'
-              : 'One account — pick how you\'ll use BachelorsNest.'}
+            {needsReg
+              ? "You're signed in with Google — finish setting up your account."
+              : role === 'owner' && step !== 'details'
+                ? 'Owner verification — step ' + (step === 'otp' ? '2' : '3') + ' of 3'
+                : 'One account — pick how you\'ll use BachelorsNest.'}
           </p>
 
-          {step === 'details' && (
+          {step === 'details' && needsReg && user && (
+            <CompleteRegistrationForm
+              user={user}
+              onComplete={(r) => {
+                if (r === 'tenant') {
+                  router.replace('/');
+                } else {
+                  setStep('docs');
+                }
+              }}
+            />
+          )}
+
+          {step === 'details' && !needsReg && (
             <form onSubmit={handleDetails} className="mt-6 space-y-4">
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { v: 'tenant', label: "I'm a Tenant", sub: 'Find a stay' },
-                    { v: 'owner', label: "I'm a Owner", sub: 'List my property' },
-                  ] as const
-                ).map((o) => (
-                  <button
-                    type="button"
-                    key={o.v}
-                    onClick={() => setRole(o.v)}
-                    className={`rounded-xl border-2 px-4 py-3 text-left transition ${
-                      role === o.v
-                        ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300'
-                        : 'border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 text-sm font-semibold">
-                      <span
-                        className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
-                          role === o.v ? 'border-brand-600' : 'border-zinc-300 dark:border-zinc-600'
-                        }`}
-                      >
-                        {role === o.v && <span className="h-2 w-2 rounded-full bg-brand-600" />}
-                      </span>
-                      {o.label}
-                    </span>
-                    <span className="mt-1 block pl-6 text-xs text-zinc-500 dark:text-zinc-400">{o.sub}</span>
-                  </button>
-                ))}
-              </div>
+              <RolePicker role={role} setRole={setRole} />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -534,8 +692,15 @@ function RegisterForm() {
               </div>
               <GoogleButton
                 role={role}
+                mode="register"
+                disabled={!agreed}
                 label={role === 'owner' ? 'Continue with Google as owner' : 'Continue with Google'}
               />
+              {!agreed && (
+                <p className="text-center text-xs text-zinc-400">
+                  Tick the box above to accept the Terms of Use and Privacy Policy to continue with Google.
+                </p>
+              )}
               {role === 'owner' && (
                 <p className="text-center text-xs text-zinc-400">
                   With Google, your email is already verified — you&apos;ll only
@@ -632,7 +797,7 @@ function RegisterForm() {
             </form>
           )}
 
-          {step === 'details' && (
+          {step === 'details' && !needsReg && (
             <p className="mt-6 text-center text-sm text-zinc-500">
               Already have an account?{' '}
               <Link href="/login" className="font-medium text-brand-600 hover:underline">

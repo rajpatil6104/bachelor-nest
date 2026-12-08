@@ -19,9 +19,16 @@ function LoginForm() {
   const resetDone = searchParams.get('reset') === '1';
   const suspended = searchParams.get('suspended') === '1';
 
-  // Owners and admins land on their dashboards, not the browse home
+  // Owners and admins land on their dashboards, not the browse home.
+  // A Google user with no account yet (needsRegistration) is sent to
+  // Register instead — the login page must never let them browse as a
+  // tenant before they have picked a role.
   useEffect(() => {
     if (user && next === '/') {
+      if (user.needsRegistration) {
+        router.replace('/register?google=1');
+        return;
+      }
       router.replace(user.role === 'owner' ? '/owner' : user.role === 'admin' ? '/admin' : '/');
     }
   }, [user, next, router]);
@@ -72,10 +79,11 @@ function LoginForm() {
       )}
 
       <div className="mt-6">
-        <GoogleButton role="tenant" />
+        <GoogleButton role="tenant" mode="login" />
         <p className="mt-2 text-center text-xs text-zinc-400">
-          New here? Google creates a tenant account. Owners — sign up with
-          Google on the Register page instead.
+          New here? Sign up on the Register page first — Google login here is
+          for existing accounts. If your Google email has no account yet,
+          we&apos;ll send you to Register.
         </p>
       </div>
 

@@ -64,6 +64,13 @@ function CallbackHandler() {
       return;
     }
     (async () => {
+      // No profile row yet (Google login for an email with no account):
+      // complete registration first — before any role routing, or the
+      // user would silently land on the tenant home.
+      if (user.needsRegistration) {
+        router.replace('/register?google=1');
+        return;
+      }
       if (user.role === 'admin') {
         router.replace('/admin');
         return;

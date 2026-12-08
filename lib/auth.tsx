@@ -6,12 +6,20 @@ import { getOwnerProfile, getOwnerSuspended } from './db';
 
 export type Role = 'owner' | 'tenant' | 'admin';
 
+// Google auth mode: 'register' creates the profile (register page);
+// 'login' must NOT create one — an unknown Google email is sent to
+// /register first instead of silently becoming a tenant.
+export type GoogleMode = 'login' | 'register';
+
 export interface AuthUser {
   id: string;
   email: string;
   name: string;
   role: Role;
   demo?: boolean;
+  // Set when the session's Google email has no profile row yet (login-mode
+  // sign-in): the user must complete registration before using the app.
+  needsRegistration?: boolean;
 }
 
 interface AuthResult {
@@ -25,7 +33,10 @@ interface AuthCtx {
   demoMode: boolean;
   signUp: (name: string, email: string, password: string, role: Role, phone?: string) => Promise<AuthResult>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
-  signInWithGoogle: (role: Role) => Promise<AuthResult>;
+  signInWithGoogle: (role: Role, mode?: GoogleMode) => Promise<AuthResult>;
+  // Creates the profile row for a Google user who signed in (login mode)
+  // with no account yet, after they pick a role on /register.
+  completeRegistration: (name: string, role: Role, phone?: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   demoSignIn: (role: Role) => void;
 }
@@ -56,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // only and leave the database row untouched.
       return { id: authId, email, name: displayName ?? email.split('@')[0], role: 'tenant' };
     }
-    let pending: { name: string; role: Role; phone?: string } | null = null;
+    let pending: { name: string; role: Role; phone?: string; mode?: GoogleMode } | null = null;
     try {
       pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null');
     } catch {}
@@ -64,6 +75,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // users carry it in PENDING_KEY. Fall back to the email prefix.
     const name = displayName ?? pending?.name ?? email.split('@')[0];
     const role = pending?.role ?? 'tenant';
+    // Login-mode Google sign-in for an email with no profile row yet: do
+    // NOT create a profile — the user must complete registration first
+    // (the callback sends them to /register?google=1). Keep PENDING_KEY
+    // so a reload still returns needsRegistration instead of
+    // auto-creating a tenant.
+    if (pending?.mode === 'login') {
+      return { id: authId, email, name, role: 'tenant', needsRegistration: true };
+    }
     // Upsert (not insert): the owner OTP flow may race this callback against
     // its own ensureOwnerProfile — both write role='owner', so last-write-wins
     // is harmless here.
@@ -131,22 +150,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // hands the browser to Google; Supabase returns it to /auth/callback,
   // which finishes the session and routes by role. Owners still need the
   // government-ID step — the callback sends them to /register?google=1.
-  // Requires the Google provider enabled in Supabase (Auth → Providers →
-  // Google) with a Google Cloud OAuth client whose redirect URI is the
-  // Supabase callback URL; until then this returns a clear error.
-  async function signInWithGoogle(role: Role): Promise<AuthResult> {
+  // mode 'login' (login page) never creates a profile: an unknown Google
+  // email is sent to /register first. Requires the Google provider enabled
+  // in Supabase (Auth → Providers → Google) with a Google Cloud OAuth
+  // client whose redirect URI is the Supabase callback URL; until then
+  // this returns a clear error.
+  async function signInWithGoogle(role: Role, mode: GoogleMode = 'register'): Promise<AuthResult> {
     const sb = getSupabase();
     if (!sb) {
       return { ok: false, message: 'Google sign-in needs Supabase connected — use a demo login for now.' };
     }
     try {
-      localStorage.setItem(PENDING_KEY, JSON.stringify({ name: null, role, phone: null }));
+      localStorage.setItem(PENDING_KEY, JSON.stringify({ name: null, role, phone: null, mode }));
     } catch {}
     const { error } = await sb.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
     if (error) return { ok: false, message: error.message };
+    return { ok: true };
+  }
+
+  // Finishes registration for a Google user who signed in (login mode)
+  // with no profile row yet: creates the profile with the chosen role —
+  // the same upsert shape as ensureProfile — clears PENDING_KEY and
+  // marks the session user registered.
+  async function completeRegistration(name: string, role: Role, phone?: string): Promise<AuthResult> {
+    const sb = getSupabase();
+    if (!sb) return { ok: false, message: 'Connect Supabase to enable registration.' };
+    const { data } = await sb.auth.getUser();
+    const u = data.user;
+    if (!u) return { ok: false, message: 'Session expired. Please sign in with Google again.' };
+    const email = u.email ?? '';
+    const { error } = await sb
+      .from('profiles')
+      .upsert(
+        { id: u.id, role, full_name: name, email, phone: phone ?? null },
+        { onConflict: 'id' }
+      );
+    if (error) return { ok: false, message: error.message };
+    try {
+      localStorage.removeItem(PENDING_KEY);
+    } catch {}
+    setUser((prev) =>
+      prev ? { ...prev, name, role, needsRegistration: false } : { id: u.id, email, name, role }
+    );
     return { ok: true };
   }
 
@@ -157,6 +205,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) return { ok: false, message: error.message };
     const u = data.session.user;
     const authUser = await ensureProfile(sb, u.id, u.email ?? '');
+    // No profile row yet (Google login-mode user who never registered):
+    // send them to register instead of letting them in as a tenant.
+    if (authUser.needsRegistration) {
+      await sb.auth.signOut();
+      setUser(null);
+      return { ok: false, message: 'Please complete your registration first.' };
+    }
     // Suspended owners are locked out entirely (policy enforcement).
     // Checked on every sign-in, not only when the role reads as 'owner':
     // a failed profile read must never be able to hide a suspension.
@@ -229,7 +284,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Ctx.Provider value={{ user, loading, demoMode, signUp, signIn, signInWithGoogle, signOut, demoSignIn }}>
+    <Ctx.Provider value={{ user, loading, demoMode, signUp, signIn, signInWithGoogle, completeRegistration, signOut, demoSignIn }}>
       {children}
     </Ctx.Provider>
   );

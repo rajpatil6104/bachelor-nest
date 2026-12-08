@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Role, useAuth } from '@/lib/auth';
+import { GoogleMode, Role, useAuth } from '@/lib/auth';
 
 // The standard Google "G" mark (official brand colours).
 function GoogleMark() {
@@ -31,7 +31,11 @@ function GoogleMark() {
 // user (login page passes 'tenant'; the register page passes the role the
 // user picked). Existing users just sign in, whatever their stored role is.
 // In demo mode (no Supabase) the button explains itself instead of failing.
-export default function GoogleButton({ role, label }: { role: Role; label?: string }) {
+// `disabled` lets the register page lock Google sign-up behind the
+// Terms/Privacy checkbox — nobody registers with Google before agreeing.
+// `mode` is 'login' on the login page (never creates an account) and
+// 'register' on the register page (creates the profile as today).
+export default function GoogleButton({ role, label, disabled, mode }: { role: Role; label?: string; disabled?: boolean; mode?: GoogleMode }) {
   const { signInWithGoogle, demoMode } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,7 +47,7 @@ export default function GoogleButton({ role, label }: { role: Role; label?: stri
     }
     setBusy(true);
     setError('');
-    const res = await signInWithGoogle(role);
+    const res = await signInWithGoogle(role, mode ?? 'register');
     if (!res.ok) {
       setError(res.message ?? 'Google sign-in failed. Please try again.');
       setBusy(false);
@@ -56,8 +60,8 @@ export default function GoogleButton({ role, label }: { role: Role; label?: stri
       <button
         type="button"
         onClick={handle}
-        disabled={busy}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-white px-4 py-3 font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+        disabled={busy || disabled}
+        className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-white px-4 py-3 font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
       >
         <GoogleMark />
         {busy ? 'Opening Google…' : (label ?? 'Continue with Google')}
