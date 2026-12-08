@@ -64,12 +64,18 @@ const STEPS = [
 
 const CITIES = ['Pune', 'Bengaluru', 'Mumbai', 'Hyderabad'];
 
-const CITY_GRADIENTS = [
-  'from-brand-500 to-navy-800',
-  'from-brand-400 to-brand-700',
-  'from-navy-700 to-brand-600',
-  'from-brand-600 to-navy-900',
-];
+// City card photos — Wikimedia Commons (stable, freely licensed), one
+// recognisable landmark per city. 960px thumbs; the landmark name is the
+// visible city name, the photo is decorative.
+const CITY_PHOTOS: Record<string, string> = {
+  Pune: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Full_view_of_Shaniwar_Wada_illuminated.jpg/960px-Full_view_of_Shaniwar_Wada_illuminated.jpg',
+  Bengaluru:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Vidhana_Soudha%2C_front_%2801%29.jpg/960px-Vidhana_Soudha%2C_front_%2801%29.jpg',
+  Mumbai:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Bandra_worli_sea-link_at_sunset.jpg/960px-Bandra_worli_sea-link_at_sunset.jpg',
+  Hyderabad:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Minaret_of_charminar_12032012.jpg/960px-Minaret_of_charminar_12032012.jpg',
+};
 
 const FAQS = [
   {
@@ -247,13 +253,23 @@ export default async function Home() {
           Pune, Bengaluru, Mumbai, Hyderabad — and more.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {CITIES.map((c, i) => (
+          {CITIES.map((c) => (
             <Link
               key={c}
               href={`/search?city=${encodeURIComponent(c)}`}
-              className={`group flex h-32 items-end rounded-xl bg-gradient-to-br p-4 ${CITY_GRADIENTS[i % CITY_GRADIENTS.length]}`}
+              className="group relative flex h-32 items-end overflow-hidden rounded-xl p-4"
             >
-              <span className="inline-flex items-center gap-1.5 text-lg font-bold text-on-dark">
+              <img
+                src={CITY_PHOTOS[c]}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/20 to-transparent"
+              />
+              <span className="relative inline-flex items-center gap-1.5 text-lg font-bold text-on-dark">
                 {c}
                 <ArrowRight className="h-5 w-5 transition group-hover:translate-x-0.5" strokeWidth={2} />
               </span>
