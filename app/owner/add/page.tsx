@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft, ChevronRight, CircleCheckBig } from 'lucide-react';
 import { RoomType } from '@/lib/types';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getOwnerProfile, uploadListingPhotos, uploadOwnerDocs } from '@/lib/db';
@@ -17,12 +18,12 @@ import StepServices from '@/components/owner/wizard/StepServices';
 import StepReview from '@/components/owner/wizard/StepReview';
 
 const STEPS = [
-  'Building Details',
-  'Flats & Rooms',
-  'Media',
+  'Basics',
+  'Rooms & prices',
+  'Photos',
   'Amenities',
-  'Services & Rules',
-  'Preview & Publish',
+  'Services & rules',
+  'Review & submit',
 ];
 
 export default function AddListingWizard() {
@@ -138,23 +139,23 @@ export default function AddListingWizard() {
   }
 
   if (authLoading || !user) {
-    return <p className="p-6 text-center text-sm text-zinc-500">Loading…</p>;
+    return <p className="p-6 text-center text-sm text-muted">Loading…</p>;
   }
 
   if (done) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-4xl dark:bg-green-900">
-          ✓
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-700">
+          <CircleCheckBig size={40} strokeWidth={2} />
         </div>
-        <h1 className="mt-4 text-2xl font-bold">Building submitted!</h1>
-        <p className="mt-2 text-zinc-500">
-          Our team will verify your documents and listing. You'll be notified once it's live —
-          usually within 24–48 hours.
+        <h1 className="mt-4 font-display text-2xl font-bold text-ink">Building submitted!</h1>
+        <p className="mt-2 text-muted">
+          Our team will verify your documents and listing. You&apos;ll be notified once it&apos;s live —
+          usually within 24–48 hours. You can edit photos, rooms and prices while you wait.
         </p>
         <Link
           href="/owner"
-          className="mt-6 inline-block rounded-2xl bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700"
+          className="mt-6 inline-block h-[46px] rounded-lg bg-brand-action px-8 font-semibold leading-[46px] text-on-dark hover:opacity-90"
         >
           Go to dashboard
         </Link>
@@ -165,22 +166,24 @@ export default function AddListingWizard() {
   return (
     <OwnerGate>
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <Link href="/owner" className="text-sm text-zinc-500 hover:underline">← Back to dashboard</Link>
-      <h1 className="mt-2 text-2xl font-bold">Add New Building</h1>
+      <Link href="/owner" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <ArrowLeft size={16} strokeWidth={2} /> Back to dashboard
+      </Link>
+      <h1 className="mt-2 font-display text-2xl font-bold text-ink">Add New Building</h1>
 
       {/* Progress */}
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-neutral-200">
         <div
-          className="h-full rounded-full bg-red-500 transition-all"
+          className="h-full rounded-full bg-brand-action transition-all"
           style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
         />
       </div>
-      <p className="mt-2 text-center text-sm text-zinc-500">
-        Step {step + 1} of {STEPS.length} · <span className="font-semibold text-red-500">{STEPS[step]}</span>
+      <p className="mt-2 text-center text-sm text-muted">
+        Step {step + 1} of {STEPS.length} · <span className="font-semibold text-brand-action">{STEPS[step]}</span>
       </p>
 
       {stepError && (
-        <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-600 dark:bg-red-950">
+        <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-text">
           {stepError}
         </p>
       )}
@@ -207,16 +210,16 @@ export default function AddListingWizard() {
             type="button"
             onClick={back}
             disabled={step === 0}
-            className="rounded-2xl border border-zinc-300 px-8 py-3 font-semibold disabled:opacity-40 dark:border-zinc-700"
+            className="h-[46px] rounded-lg border border-line bg-white px-8 font-semibold text-ink disabled:opacity-40"
           >
             Back
           </button>
           <button
             type="button"
             onClick={next}
-            className="rounded-2xl bg-red-500 px-10 py-3 font-bold text-white hover:bg-red-600"
+            className="flex h-[46px] items-center gap-1 rounded-lg bg-brand-action px-10 font-bold text-on-dark hover:opacity-90"
           >
-            Next ›
+            Next <ChevronRight size={20} strokeWidth={2} />
           </button>
         </div>
       )}

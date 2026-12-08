@@ -6,7 +6,7 @@ import { getOwnerProfile, updateOwnerProfile } from '@/lib/db';
 import { useAuth } from '@/lib/auth';
 
 const inputCls =
-  'w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 dark:border-zinc-700';
+  'w-full rounded-lg border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-brand-action focus:outline-none';
 
 export default function ProfileForm() {
   const router = useRouter();
@@ -63,24 +63,24 @@ export default function ProfileForm() {
   }
 
   if (authLoading || loading) {
-    return <p className="p-6 text-center text-sm text-zinc-500">Loading…</p>;
+    return <p className="p-6 text-center text-sm text-muted">Loading…</p>;
   }
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
-      <h1 className="text-3xl font-bold">Complete Your Profile</h1>
-      <p className="mt-1 text-zinc-500">Set up your account details to get started</p>
+      <h1 className="font-display text-3xl font-bold text-ink">Complete Your Profile</h1>
+      <p className="mt-1 text-muted">Set up your account details to get started</p>
 
       <form
         onSubmit={handleSubmit}
-        className="mt-6 rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+        className="mt-6 rounded-xl border border-line bg-white p-6"
       >
-        <label className="mb-1 block text-sm font-medium">Email Address</label>
+        <label className="mb-1 block text-sm font-medium text-ink">Email Address</label>
         <input value={user?.email ?? ''} disabled className={`${inputCls} opacity-60`} />
-        <p className="mb-4 mt-1 text-xs text-zinc-400">Email cannot be changed</p>
+        <p className="mb-4 mt-1 text-xs text-muted">Email cannot be changed</p>
 
-        <label className="mb-1 block text-sm font-medium">
-          First Name <span className="text-red-500">*</span>
+        <label className="mb-1 block text-sm font-medium text-ink">
+          First Name <span className="text-red-text">*</span>
         </label>
         <input
           value={firstName}
@@ -89,8 +89,8 @@ export default function ProfileForm() {
           className={`${inputCls} mb-4`}
         />
 
-        <label className="mb-1 block text-sm font-medium">
-          Last Name <span className="text-red-500">*</span>
+        <label className="mb-1 block text-sm font-medium text-ink">
+          Last Name <span className="text-red-text">*</span>
         </label>
         <input
           value={lastName}
@@ -99,8 +99,8 @@ export default function ProfileForm() {
           className={`${inputCls} mb-4`}
         />
 
-        <label className="mb-1 block text-sm font-medium">
-          Phone Number <span className="text-red-500">*</span>
+        <label className="mb-1 block text-sm font-medium text-ink">
+          Phone Number <span className="text-red-text">*</span>
         </label>
         <input
           value={phone}
@@ -110,12 +110,12 @@ export default function ProfileForm() {
           className={inputCls}
         />
 
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-3 text-sm text-red-text">{error}</p>}
 
         <button
           type="submit"
           disabled={saving}
-          className="mt-6 w-full rounded-2xl bg-navy-800 py-4 font-semibold text-white hover:bg-navy-900 disabled:opacity-50"
+          className="mt-6 h-[46px] w-full rounded-lg bg-brand-action font-semibold text-on-dark hover:opacity-90 disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Complete Onboarding'}
         </button>

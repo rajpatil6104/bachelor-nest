@@ -3,6 +3,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {
+  BedDouble,
+  BedSingle,
+  Building,
+  CalendarDays,
+  Check,
+  Eye,
+  Heart,
+  KeyRound,
+  MessageCircle,
+  Minus,
+  Percent,
+  Plus,
+  Search,
+  Star,
+} from 'lucide-react';
 import { deleteListing, getOwnerListings, getOwnerInquiries, getOwnerStats, setInquiryStatus } from '@/lib/db';
 import { notifyEvent } from '@/lib/notify';
 import { getSupabase } from '@/lib/supabase';
@@ -17,6 +33,16 @@ import {
   availableBeds,
   listingAvailableBeds,
 } from '@/lib/types';
+
+function statusPill(status: string) {
+  if (status === 'approved' || status === 'accepted')
+    return 'bg-green-100 text-green-800';
+  if (status === 'rejected')
+    return 'bg-red-100 text-red-800';
+  if (status === 'done')
+    return 'bg-blue-100 text-blue-800';
+  return 'bg-amber-100 text-amber-800';
+}
 
 export default function OwnerDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -138,15 +164,17 @@ export default function OwnerDashboard() {
     }
   };
 
-  if (authLoading || loading) return <p className="p-8 text-zinc-500">Loading your dashboard…</p>;
+  if (authLoading || loading) return <p className="p-8 text-muted">Loading your dashboard…</p>;
   if (!user || user.role !== 'owner') {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <div className="text-5xl">🔑</div>
-        <h1 className="mt-4 text-xl font-bold">Owners only</h1>
-        <p className="mt-2 text-sm text-zinc-500">Log in with an owner account to manage your properties.</p>
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-action">
+          <KeyRound size={40} strokeWidth={2} />
+        </div>
+        <h1 className="mt-4 font-display text-xl font-bold text-ink">Owners only</h1>
+        <p className="mt-2 text-sm text-muted">Log in with an owner account to manage your properties.</p>
         <Link href="/login?next=/owner"
-          className="mt-6 inline-block rounded-full bg-brand-600 px-6 py-2.5 font-semibold text-white hover:bg-brand-700">
+          className="mt-6 inline-flex h-10 items-center rounded-lg bg-brand-action px-6 font-semibold text-on-dark hover:opacity-90">
           Log in
         </Link>
       </div>
@@ -154,68 +182,72 @@ export default function OwnerDashboard() {
   }
 
   const statCards = [
-    { label: 'Total Buildings', value: String(stats.buildings), icon: '🏢', tint: 'bg-zinc-100 dark:bg-zinc-800' },
-    { label: 'Active Listings', value: String(stats.active), icon: '✅', tint: 'bg-green-50 dark:bg-green-950' },
-    { label: 'Total Beds', value: String(stats.totalBeds), icon: '🛏️', tint: 'bg-red-50 dark:bg-red-950' },
-    { label: 'Available Beds', value: String(stats.freeBeds), icon: '🛌', tint: 'bg-sky-50 dark:bg-sky-950' },
-    { label: 'Occupancy Rate', value: `${stats.occupancy}%`, icon: '%', tint: 'bg-purple-50 dark:bg-purple-950' },
+    { label: 'Total Buildings', value: String(stats.buildings), icon: Building, tint: 'bg-bg text-ink' },
+    { label: 'Active Listings', value: String(stats.active), icon: Check, tint: 'bg-green-50 text-green-800' },
+    { label: 'Total Beds', value: String(stats.totalBeds), icon: BedDouble, tint: 'bg-red-50 text-red-text' },
+    { label: 'Available Beds', value: String(stats.freeBeds), icon: BedSingle, tint: 'bg-blue-50 text-blue-900' },
+    { label: 'Occupancy Rate', value: `${stats.occupancy}%`, icon: Percent, tint: 'bg-purple-50 text-purple-900' },
   ];
 
   return (
     <OwnerGate>
     <div className="mx-auto max-w-5xl px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Buildings</h1>
+        <h1 className="font-display text-3xl font-bold text-ink">Buildings</h1>
         <Link
           href="/owner/add"
-          className="rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700"
+          className="inline-flex h-10 items-center gap-1 rounded-lg bg-brand-action px-5 font-semibold text-on-dark hover:opacity-90"
         >
-          + Add listing
+          <Plus size={20} strokeWidth={2} /> Add listing
         </Link>
       </div>
 
       {notice && (
-        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800 dark:bg-brand-950 dark:text-brand-200">
+        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-ink">
           {notice}
         </p>
       )}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {statCards.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-xl text-lg ${s.tint}`}>{s.icon}</span>
-            <p className="mt-3 text-3xl font-bold">{s.value}</p>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{s.label}</p>
+          <div key={s.label} className="rounded-xl border border-line bg-white p-4">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tint}`}>
+              <s.icon size={20} strokeWidth={2} />
+            </span>
+            <p className="mt-3 font-display text-3xl font-bold text-ink">{s.value}</p>
+            <p className="mt-1 text-sm text-muted">{s.label}</p>
           </div>
         ))}
       </div>
 
       {/* Buildings list */}
       <div className="mt-8">
-        <h2 className="text-lg font-bold">Your buildings</h2>
+        <h2 className="font-display text-lg font-bold text-ink">Your buildings</h2>
         <div className="relative mt-3">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400">🔍</span>
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted">
+            <Search size={20} strokeWidth={2} />
+          </span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search buildings…"
-            className="w-full rounded-2xl border border-zinc-200 bg-white py-3 pl-11 pr-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="w-full rounded-lg border border-line bg-white py-3 pl-11 pr-4 text-ink placeholder:text-muted focus:border-brand-action focus:outline-none"
           />
         </div>
 
         {filtered.length === 0 && (
           <div className="mt-6 text-center">
-            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-orange-50 text-5xl dark:bg-orange-950">
-              🏢
+            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+              <Building size={40} strokeWidth={2} />
             </div>
-            <h2 className="mt-4 text-2xl font-bold">List your first property</h2>
-            <p className="mx-auto mt-2 max-w-md text-zinc-500">
-              Get started by adding your property. Once listed, you'll unlock leads,
+            <h2 className="mt-4 font-display text-2xl font-bold text-ink">List your first property</h2>
+            <p className="mx-auto mt-2 max-w-md text-muted">
+              Get started by adding your property. Once listed, you&apos;ll unlock leads,
               visit requests, chats, and more.
             </p>
             <Link href="/owner/add"
-              className="mt-6 inline-block rounded-2xl bg-brand-600 px-8 py-3 font-bold text-white hover:bg-brand-700">
-              + Add PG/Flat/Hostel
+              className="mt-6 inline-flex h-[46px] items-center rounded-lg bg-brand-action px-8 font-bold text-on-dark hover:opacity-90">
+              <Plus size={20} strokeWidth={2} /> Add PG/Flat/Hostel
             </Link>
           </div>
         )}
@@ -223,25 +255,25 @@ export default function OwnerDashboard() {
         <div className="mt-4 space-y-4">
           {filtered.map((l) => (
             <div key={l.id}
-              className="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              className="overflow-hidden rounded-xl border border-line bg-white">
               <div className="flex gap-4 p-4">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-navy-800">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-500 to-navy-800">
                   {l.photos[0] ? (
                     <img src={l.photos[0]} alt={l.title} className="h-full w-full object-cover" />
                   ) : (
-                    <span className="text-3xl">🏠</span>
+                    <Building size={32} strokeWidth={2} className="text-on-dark/80" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium dark:bg-zinc-800">
+                      <span className="rounded-full bg-bg px-2 py-0.5 text-xs font-medium text-ink">
                         {TYPE_LABELS[l.type]}
                       </span>
-                      <h3 className="mt-1 truncate font-bold">{l.title}</h3>
-                      <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                      <h3 className="mt-1 truncate font-bold text-ink">{l.title}</h3>
+                      <p className="truncate text-sm text-muted">
                         {l.locality}, {l.city} ·{' '}
-                        <span className="font-semibold text-green-600">
+                        <span className="font-semibold text-green-800">
                           {listingAvailableBeds(l)} {l.type === 'flat' ? 'spaces' : 'beds'} free
                         </span>
                         {(() => {
@@ -253,13 +285,7 @@ export default function OwnerDashboard() {
                         })()}
                       </p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
-                      l.status === 'approved'
-                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                        : l.status === 'rejected'
-                          ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'
-                    }`}>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${statusPill(l.status)}`}>
                       {l.status}
                     </span>
                   </div>
@@ -269,65 +295,65 @@ export default function OwnerDashboard() {
               <div className="space-y-2 px-4 pb-4">
                 {l.rooms.map((r) => (
                   <div key={r.id}
-                    className="flex items-center justify-between rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800">
-                    <div className="text-sm">
+                    className="flex items-center justify-between gap-2 rounded-xl bg-bg px-4 py-3">
+                    <div className="text-sm text-ink">
                       <span className="font-medium">{r.label || ROOM_LABELS[r.room_type]}</span>
-                      <span className="text-zinc-500">
+                      <span className="text-muted">
                         {' '}· ₹{r.rent_per_bed.toLocaleString('en-IN')}
                         {l.type === 'flat' || l.type === 'room' ? '/mo' : '/bed'} · {availableBeds(r)} of {r.total_beds} free
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-zinc-500">Occupied: {r.occupied_beds}</span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="text-xs text-muted">Occupied: {r.occupied_beds}</span>
                       <button onClick={() => adjustOccupied(l.id, r.id, -1)} disabled={r.occupied_beds === 0}
-                        className="h-8 w-8 rounded-full border border-zinc-300 font-bold disabled:opacity-30 dark:border-zinc-600"
-                        aria-label="Decrease occupied">−</button>
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink disabled:opacity-30"
+                        aria-label="Decrease occupied"><Minus size={16} strokeWidth={2} /></button>
                       <button onClick={() => adjustOccupied(l.id, r.id, 1)} disabled={r.occupied_beds === r.total_beds}
-                        className="h-8 w-8 rounded-full border border-zinc-300 font-bold disabled:opacity-30 dark:border-zinc-600"
-                        aria-label="Increase occupied">+</button>
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink disabled:opacity-30"
+                        aria-label="Increase occupied"><Plus size={16} strokeWidth={2} /></button>
                     </div>
                   </div>
                 ))}
                 {listingStats[l.id] && (
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-zinc-50 px-4 py-2.5 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                    <span>👁️ {listingStats[l.id].views} views</span>
-                    <span>♡ {listingStats[l.id].saves} saves</span>
-                    <span>📅 {listingStats[l.id].inquiries} enquiries</span>
-                    <span>✅ {listingStats[l.id].visitsDone} visits done</span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-bg px-4 py-2.5 text-sm text-muted">
+                    <span className="inline-flex items-center gap-1"><Eye size={16} strokeWidth={2} /> {listingStats[l.id].views} views</span>
+                    <span className="inline-flex items-center gap-1"><Heart size={16} strokeWidth={2} /> {listingStats[l.id].saves} saves</span>
+                    <span className="inline-flex items-center gap-1"><CalendarDays size={16} strokeWidth={2} /> {listingStats[l.id].inquiries} enquiries</span>
+                    <span className="inline-flex items-center gap-1"><Check size={16} strokeWidth={2} /> {listingStats[l.id].visitsDone} visits done</span>
                     {listingStats[l.id].avgRating != null && (
-                      <span>⭐ {listingStats[l.id].avgRating} ({listingStats[l.id].reviewCount} reviews)</span>
+                      <span className="inline-flex items-center gap-1"><Star size={16} strokeWidth={2} className="text-amber-800" /> {listingStats[l.id].avgRating} ({listingStats[l.id].reviewCount} reviews)</span>
                     )}
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <Link
                     href={`/owner/edit/${l.id}`}
-                    className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-semibold hover:bg-zinc-50 dark:border-zinc-600 dark:hover:bg-zinc-800"
+                    className="inline-flex h-8 items-center rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-bg"
                   >
                     Edit
                   </Link>
                   <Link
                     href={`/listing/${l.id}`}
-                    className="rounded-full bg-navy-800 px-4 py-1.5 text-sm font-semibold text-white hover:bg-navy-900"
+                    className="inline-flex h-8 items-center rounded-lg bg-navy-800 px-4 text-sm font-semibold text-on-dark hover:bg-navy-900"
                   >
                     View listing
                   </Link>
                   {confirmRemoveId === l.id ? (
                     <span className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-red-600">Remove permanently?</span>
+                      <span className="font-medium text-red-text">Remove permanently?</span>
                       <button onClick={() => removeListing(l.id)} disabled={removing}
-                        className="rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+                        className="h-8 rounded-lg bg-red-600 px-3 text-xs font-semibold text-on-dark hover:bg-red-700 disabled:opacity-50">
                         {removing ? 'Removing…' : 'Yes, remove'}
                       </button>
                       <button onClick={() => setConfirmRemoveId(null)} disabled={removing}
-                        className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-semibold dark:border-zinc-600">
+                        className="h-8 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-ink disabled:opacity-50">
                         Cancel
                       </button>
                     </span>
                   ) : (
                     <button onClick={() => setConfirmRemoveId(l.id)}
-                      className="text-sm font-medium text-red-600 hover:underline">
-                      🗑️ Remove
+                      className="text-sm font-medium text-red-text hover:underline">
+                      Remove
                     </button>
                   )}
                 </div>
@@ -336,71 +362,84 @@ export default function OwnerDashboard() {
           ))}
         </div>
       </div>
+
       {/* Visit requests */}
       {inquiries.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-lg font-bold">
-            📅 Visit requests{' '}
-            <span className="ml-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-800 dark:bg-brand-900 dark:text-brand-200">
+          <h2 className="font-display text-lg font-bold text-ink">
+            Visit requests{' '}
+            <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-ink">
               {inquiries.filter((i) => i.status === 'pending').length} pending
             </span>
           </h2>
-          <div className="mt-3 space-y-3">
-            {inquiries.map((inq) => (
-              <div key={inq.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="text-sm">
-                  <p className="font-semibold">{inq.listing_title}</p>
-                  <p className="text-zinc-500">
-                    {inq.preferred_date ? `Wants to visit on ${inq.preferred_date}` : 'No date specified'}
-                    {inq.message ? ` · “${inq.message}”` : ''}
-                  </p>
-                  <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    inq.status === 'pending'
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'
-                      : inq.status === 'accepted'
-                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                        : inq.status === 'done'
-                          ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                          : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
-                  }`}>
-                    {inq.status === 'done' ? 'visit completed' : inq.status}
-                  </span>
-                </div>
-                {inq.status === 'pending' && (
-                  <div className="flex gap-2">
-                    <Link
-                      href={`/chat?listing=${inq.listing_id}&with=${inq.tenant_id}`}
-                      className="rounded-full border border-brand-300 px-4 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-300 dark:hover:bg-brand-950"
-                    >
-                      💬 Chat
-                    </Link>
-                    <button onClick={() => moderateInquiry(inq.id, 'rejected')} disabled={acting === inq.id}
-                      className="rounded-full border border-red-300 px-4 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:hover:bg-red-950">
-                      Decline
-                    </button>
-                    <button onClick={() => moderateInquiry(inq.id, 'accepted')} disabled={acting === inq.id}
-                      className="rounded-full bg-green-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50">
-                      {acting === inq.id ? 'Saving…' : 'Accept'}
-                    </button>
-                  </div>
-                )}
-                {inq.status === 'accepted' && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-zinc-500">Did the visit happen?</span>
-                    <button onClick={() => moderateInquiry(inq.id, 'done')} disabled={acting === inq.id}
-                      className="rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
-                      {acting === inq.id ? 'Saving…' : 'Mark visited'}
-                    </button>
-                  </div>
-                )}
-                {inq.status === 'done' && (
-                  <p className="text-sm text-blue-700 dark:text-blue-300">
-                    ✓ Visit confirmed — the tenant can now review this stay.
-                  </p>
-                )}
-              </div>
-            ))}
+          <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-white">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
+                  <th scope="col" className="px-4 py-3 font-semibold">Listing</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Visit date</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inquiries.map((inq) => (
+                  <tr key={inq.id} className="border-b border-line align-top last:border-b-0">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-ink">{inq.listing_title}</p>
+                      <p className="text-xs text-muted">
+                        {[inq.listing_locality, inq.listing_city].filter(Boolean).join(', ')}
+                      </p>
+                      {inq.message && (
+                        <p className="mt-1 text-xs text-muted">“{inq.message}”</p>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-ink">
+                      {inq.preferred_date ?? 'No date specified'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${statusPill(inq.status)}`}>
+                        {inq.status === 'done' ? 'visit completed' : inq.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {inq.status === 'pending' && (
+                        <div className="flex flex-wrap gap-2">
+                          <Link
+                            href={`/chat?listing=${inq.listing_id}&with=${inq.tenant_id}`}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-brand-action px-3 text-sm font-semibold text-brand-action hover:bg-brand-50"
+                          >
+                            <MessageCircle size={16} strokeWidth={2} /> Chat
+                          </Link>
+                          <button onClick={() => moderateInquiry(inq.id, 'rejected')} disabled={acting === inq.id}
+                            className="h-8 rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-text hover:bg-red-50 disabled:opacity-50">
+                            Decline
+                          </button>
+                          <button onClick={() => moderateInquiry(inq.id, 'accepted')} disabled={acting === inq.id}
+                            className="h-8 rounded-lg bg-green-solid px-3 text-sm font-semibold text-on-dark hover:opacity-90 disabled:opacity-50">
+                            {acting === inq.id ? 'Saving…' : 'Accept'}
+                          </button>
+                        </div>
+                      )}
+                      {inq.status === 'accepted' && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs text-muted">Did the visit happen?</span>
+                          <button onClick={() => moderateInquiry(inq.id, 'done')} disabled={acting === inq.id}
+                            className="h-8 rounded-lg bg-brand-action px-3 text-sm font-semibold text-on-dark hover:opacity-90 disabled:opacity-50">
+                            {acting === inq.id ? 'Saving…' : 'Mark visited'}
+                          </button>
+                        </div>
+                      )}
+                      {inq.status === 'done' && (
+                        <p className="text-xs text-blue-800">
+                          Visit confirmed — the tenant can now review this stay.
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

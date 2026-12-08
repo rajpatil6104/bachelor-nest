@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Eye, EyeOff, FileUp, Hourglass, TriangleAlert } from 'lucide-react';
 import { Role, useAuth, PENDING_KEY } from '@/lib/auth';
 import { getSupabase } from '@/lib/supabase';
 import GoogleButton from '@/components/GoogleButton';
@@ -16,7 +17,7 @@ import {
 type Step = 'details' | 'otp' | 'docs' | 'pending';
 
 const inputCls =
-  'w-full rounded-xl border border-zinc-200 px-3 py-2.5 outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800';
+  'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none placeholder:text-grey-500 focus:border-brand-action';
 
 // Progress pills for the owner verification steps, as in Figma frames
 // 07–09: done steps are teal-filled, the current step is teal-outlined,
@@ -48,10 +49,10 @@ function StepPills({ step }: { step: 'otp' | 'docs' | 'pending' }) {
           key={p.label}
           className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
             p.state === 'done'
-              ? 'bg-brand-600 text-white'
+              ? 'bg-brand-action text-on-dark'
               : p.state === 'active'
-                ? 'border border-brand-600 text-brand-700 dark:text-brand-300'
-                : 'border border-zinc-300 text-zinc-500 dark:border-zinc-700 dark:text-zinc-400'
+                ? 'border border-brand-action text-brand-ink'
+                : 'border border-line text-muted'
           }`}
         >
           {p.label}
@@ -78,21 +79,21 @@ function RolePicker({ role, setRole }: { role: Role; setRole: (r: Role) => void 
           onClick={() => setRole(o.v)}
           className={`rounded-xl border-2 px-4 py-3 text-left transition ${
             role === o.v
-              ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300'
-              : 'border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300'
+              ? 'border-brand-action bg-brand-50 text-brand-ink'
+              : 'border-line bg-white text-muted'
           }`}
         >
           <span className="flex items-center gap-2 text-sm font-semibold">
             <span
               className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
-                role === o.v ? 'border-brand-600' : 'border-zinc-300 dark:border-zinc-600'
+                role === o.v ? 'border-brand-action' : 'border-neutral-300'
               }`}
             >
-              {role === o.v && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+              {role === o.v && <span className="h-2 w-2 rounded-full bg-brand-action" />}
             </span>
             {o.label}
           </span>
-          <span className="mt-1 block pl-6 text-xs text-zinc-500 dark:text-zinc-400">{o.sub}</span>
+          <span className="mt-1 block pl-6 text-xs text-muted">{o.sub}</span>
         </button>
       ))}
     </div>
@@ -146,21 +147,21 @@ function CompleteRegistrationForm({ user, onComplete }: { user: AuthUser; onComp
 
   return (
     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-      <p className="text-sm text-zinc-500">
-        You&apos;re signed in with Google as <b>{user.email}</b>. Finish setting
+      <p className="text-sm text-muted">
+        You&apos;re signed in with Google as <b className="text-ink">{user.email}</b>. Finish setting
         up your account — pick how you&apos;ll use BachelorsNest.
       </p>
       <RolePicker role={role} setRole={setRole} />
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="reg-first" className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor="reg-first" className="mb-1.5 block text-sm font-semibold text-ink">
             First name
           </label>
           <input id="reg-first" required value={firstName} onChange={(e) => setFirstName(e.target.value)}
             placeholder="First name" className={inputCls} />
         </div>
         <div>
-          <label htmlFor="reg-last" className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor="reg-last" className="mb-1.5 block text-sm font-semibold text-ink">
             Last name
           </label>
           <input id="reg-last" required value={lastName} onChange={(e) => setLastName(e.target.value)}
@@ -168,18 +169,18 @@ function CompleteRegistrationForm({ user, onComplete }: { user: AuthUser; onComp
         </div>
       </div>
       <div>
-        <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-semibold">
+        <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-semibold text-ink">
           Mobile number (optional)
         </label>
         <input id="reg-phone" value={phone} onChange={(e) => setPhone(e.target.value)}
           placeholder="Mobile number (optional)" inputMode="numeric" className={inputCls} />
       </div>
       {role === 'owner' && (
-        <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm dark:bg-brand-950">
-          <p className="font-semibold text-brand-800 dark:text-brand-200">
-            Owner verification — 3 steps
+        <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm">
+          <p className="font-semibold text-brand-ink">
+            How owner verification works
           </p>
-          <ol className="mt-1 space-y-0.5 text-brand-700 dark:text-brand-300">
+          <ol className="mt-1 space-y-0.5 text-brand-ink">
             <li>1 · Email already verified with Google</li>
             <li>2 · Upload a government ID</li>
             <li>3 · Admin approval — then you can list</li>
@@ -187,11 +188,12 @@ function CompleteRegistrationForm({ user, onComplete }: { user: AuthUser; onComp
         </div>
       )}
       {error && (
-        <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
+        <p className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-text dark:bg-red-950">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
+          <span>{error}</span>
         </p>
       )}
-      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-300">
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted">
         <input
           type="checkbox"
           checked={agreed}
@@ -200,27 +202,27 @@ function CompleteRegistrationForm({ user, onComplete }: { user: AuthUser; onComp
         />
         <span>
           I agree to the{' '}
-          <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline dark:text-brand-400">
+          <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-brand-link underline">
             Terms of Use
           </a>{' '}
           and{' '}
-          <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline dark:text-brand-400">
+          <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-brand-link underline">
             Privacy Policy
           </a>
           .
         </span>
       </label>
       <button type="submit" disabled={busy || !agreed}
-        className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">
+        className="w-full rounded-lg bg-brand-action py-3 font-semibold text-on-dark hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">
         {busy ? 'Please wait…' : role === 'owner' ? 'Continue to ID upload' : 'Complete registration'}
       </button>
       {!agreed && (
-        <p className="text-center text-xs text-zinc-400">
+        <p className="text-center text-xs text-muted">
           Tick the box above to accept the Terms of Use and Privacy Policy to complete your registration.
         </p>
       )}
       {role === 'owner' && (
-        <p className="text-center text-xs text-zinc-400">
+        <p className="text-center text-xs text-muted">
           With Google, your email is already verified — you&apos;ll only
           need to upload your government ID.
         </p>
@@ -231,7 +233,7 @@ function CompleteRegistrationForm({ user, onComplete }: { user: AuthUser; onComp
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-zinc-500">Loading…</p>}>
+    <Suspense fallback={<p className="p-8 text-muted">Loading…</p>}>
       <RegisterForm />
     </Suspense>
   );
@@ -254,6 +256,8 @@ function RegisterForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [role, setRole] = useState<Role>('tenant');
 
   const [otp, setOtp] = useState('');
@@ -532,33 +536,27 @@ function RegisterForm() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <Link href="/" className="mb-6 flex items-center justify-center gap-2">
-        <img src="/logo.png" alt="BachelorsNest logo" className="h-10 w-auto" />
-        <span className="text-xl font-bold tracking-tight text-navy-900 dark:text-white">
-          Bachelors<span className="text-brand-600 dark:text-brand-400">Nest</span>
-        </span>
-      </Link>
       {step === 'pending' ? (
         <div className="text-center">
           <StepPills step="pending" />
-          <div className="mx-auto mt-6 flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-4xl dark:bg-amber-900">
-            ⏳
+          <div className="mx-auto mt-6 flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+            <Hourglass className="h-9 w-9" strokeWidth={2} />
           </div>
-          <h1 className="mt-4 text-2xl font-bold">You're on the list!</h1>
-          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-            We've received your details and ID proof. Our team will verify them —
-            once approved, we'll email you at <b>{email.trim() || user?.email || ''}</b> and you can log in
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink">You&apos;re on the list!</h1>
+          <p className="mt-2 text-sm text-muted">
+            We&apos;ve received your details and ID proof. Our team will verify them —
+            once approved, we&apos;ll email you at <b className="text-ink">{email.trim() || user?.email || ''}</b> and you can log in
             and add your stays.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-block rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700"
+            className="mt-6 inline-block rounded-lg bg-brand-action px-6 py-3 font-semibold text-on-dark hover:bg-brand-700"
           >
             Back to home
           </Link>
-          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 text-left dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="font-bold">What happens next</h2>
-            <ol className="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-300">
+          <div className="mt-6 rounded-xl border border-line bg-white p-5 text-left">
+            <h2 className="font-display font-bold text-ink">What happens next</h2>
+            <ol className="mt-2 space-y-1 text-sm text-muted">
               <li>1 · Our team reviews your ID — within 24–48 hours</li>
               <li>2 · We email you once you&apos;re approved</li>
               <li>3 · Log in and add your stays</li>
@@ -568,8 +566,8 @@ function RegisterForm() {
       ) : (
         <>
           {(step === 'otp' || step === 'docs') && <StepPills step={step} />}
-          <h1 className="text-center text-2xl font-bold">Create your account 🎉</h1>
-          <p className="mt-1 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          <h1 className="text-center font-display text-2xl font-bold text-ink">Create your account</h1>
+          <p className="mt-1 text-center text-sm text-muted">
             {needsReg
               ? "You're signed in with Google — finish setting up your account."
               : role === 'owner' && step !== 'details'
@@ -596,14 +594,14 @@ function RegisterForm() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="reg-first" className="mb-1.5 block text-sm font-semibold">
+                  <label htmlFor="reg-first" className="mb-1.5 block text-sm font-semibold text-ink">
                     First name
                   </label>
                   <input id="reg-first" required value={firstName} onChange={(e) => setFirstName(e.target.value)}
                     placeholder="First name" className={inputCls} />
                 </div>
                 <div>
-                  <label htmlFor="reg-last" className="mb-1.5 block text-sm font-semibold">
+                  <label htmlFor="reg-last" className="mb-1.5 block text-sm font-semibold text-ink">
                     Last name
                   </label>
                   <input id="reg-last" required value={lastName} onChange={(e) => setLastName(e.target.value)}
@@ -611,42 +609,63 @@ function RegisterForm() {
                 </div>
               </div>
               <div>
-                <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-semibold">
+                <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-semibold text-ink">
                   Mobile number
                 </label>
                 <input id="reg-phone" required value={phone} onChange={(e) => setPhone(e.target.value)}
                   placeholder="Mobile number" inputMode="numeric" className={inputCls} />
               </div>
               <div>
-                <label htmlFor="reg-email" className="mb-1.5 block text-sm font-semibold">
+                <label htmlFor="reg-email" className="mb-1.5 block text-sm font-semibold text-ink">
                   Email address
                 </label>
                 <input id="reg-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address" className={inputCls} />
               </div>
               <div>
-                <label htmlFor="reg-password" className="mb-1.5 block text-sm font-semibold">
+                <label htmlFor="reg-password" className="mb-1.5 block text-sm font-semibold text-ink">
                   Password
                 </label>
-                <input id="reg-password" type="password" required minLength={6} value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password (min 6 characters)" className={inputCls} />
+                <div className="relative">
+                  <input id="reg-password" type={showPassword ? 'text' : 'password'} required minLength={6} value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password (min 6 characters)" className={`${inputCls} pr-11`} />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={2} /> : <Eye className="h-5 w-5" strokeWidth={2} />}
+                  </button>
+                </div>
+                <p className="mt-1 text-xs text-muted">Use 6+ characters.</p>
               </div>
               <div>
-                <label htmlFor="reg-confirm" className="mb-1.5 block text-sm font-semibold">
+                <label htmlFor="reg-confirm" className="mb-1.5 block text-sm font-semibold text-ink">
                   Confirm password
                 </label>
-                <input id="reg-confirm" type="password" required value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Confirm password" className={inputCls} />
+                <div className="relative">
+                  <input id="reg-confirm" type={showConfirm ? 'text' : 'password'} required value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    placeholder="Confirm password" className={`${inputCls} pr-11`} />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((v) => !v)}
+                    aria-label={showConfirm ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
+                  >
+                    {showConfirm ? <EyeOff className="h-5 w-5" strokeWidth={2} /> : <Eye className="h-5 w-5" strokeWidth={2} />}
+                  </button>
+                </div>
               </div>
 
               {role === 'owner' && (
-                <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm dark:bg-brand-950">
-                  <p className="font-semibold text-brand-800 dark:text-brand-200">
-                    Owner verification — 3 steps
+                <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm">
+                  <p className="font-semibold text-brand-ink">
+                    How owner verification works
                   </p>
-                  <ol className="mt-1 space-y-0.5 text-brand-700 dark:text-brand-300">
+                  <ol className="mt-1 space-y-0.5 text-brand-ink">
                     <li>1 · Verify email with a 6-digit code</li>
                     <li>2 · Upload a government ID</li>
                     <li>3 · Admin approval — then you can list</li>
@@ -654,7 +673,7 @@ function RegisterForm() {
                 </div>
               )}
 
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-300">
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted">
                 <input
                   type="checkbox"
                   checked={agreed}
@@ -663,11 +682,11 @@ function RegisterForm() {
                 />
                 <span>
                   I agree to the{' '}
-                  <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline dark:text-brand-400">
+                  <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-brand-link underline">
                     Terms of Use
                   </a>{' '}
                   and{' '}
-                  <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline dark:text-brand-400">
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-brand-link underline">
                     Privacy Policy
                   </a>
                   .
@@ -675,20 +694,21 @@ function RegisterForm() {
               </label>
 
               {error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-                  {error}
+                <p className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-text dark:bg-red-950">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
+                  <span>{error}</span>
                 </p>
               )}
 
               <button type="submit" disabled={busy}
-                className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+                className="w-full rounded-lg bg-brand-action py-3 font-semibold text-on-dark hover:bg-brand-700 disabled:opacity-50">
                 {busy ? 'Please wait…' : role === 'owner' ? 'Send verification code' : 'Create account'}
               </button>
 
-              <div className="flex items-center gap-3 pt-1 text-xs text-zinc-400">
-                <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+              <div className="flex items-center gap-3 pt-1 text-xs text-muted">
+                <span className="h-px flex-1 bg-line" />
                 or
-                <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+                <span className="h-px flex-1 bg-line" />
               </div>
               <GoogleButton
                 role={role}
@@ -697,12 +717,12 @@ function RegisterForm() {
                 label={role === 'owner' ? 'Continue with Google as owner' : 'Continue with Google'}
               />
               {!agreed && (
-                <p className="text-center text-xs text-zinc-400">
+                <p className="text-center text-xs text-muted">
                   Tick the box above to accept the Terms of Use and Privacy Policy to continue with Google.
                 </p>
               )}
               {role === 'owner' && (
-                <p className="text-center text-xs text-zinc-400">
+                <p className="text-center text-xs text-muted">
                   With Google, your email is already verified — you&apos;ll only
                   need to upload your government ID.
                 </p>
@@ -712,52 +732,53 @@ function RegisterForm() {
 
           {step === 'otp' && (
             <form onSubmit={handleVerifyOtp} className="mt-6 space-y-4">
-              <p className="text-sm text-zinc-500">
-                Enter the 6-digit code we emailed to <b>{email.trim()}</b>.
+              <p className="text-sm text-muted">
+                Enter the 6-digit code we emailed to <b className="text-ink">{email.trim()}</b>.
               </p>
               <input
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="••••••"
                 inputMode="numeric"
-                className="w-full rounded-xl border border-zinc-200 px-3 py-3 text-center text-2xl font-bold tracking-[0.5em] outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800"
+                className="w-full rounded-lg border border-line bg-white px-3 py-3 text-center text-2xl font-bold tracking-[0.5em] text-ink outline-none placeholder:text-grey-500 focus:border-brand-action"
               />
               {error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-                  {error}
+                <p className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-text dark:bg-red-950">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
+                  <span>{error}</span>
                 </p>
               )}
               {notice && (
-                <p className="rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950 dark:text-green-300">
+                <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">
                   {notice}
                 </p>
               )}
               <button type="submit" disabled={busy}
-                className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+                className="w-full rounded-lg bg-brand-action py-3 font-semibold text-on-dark hover:bg-brand-700 disabled:opacity-50">
                 {busy ? 'Verifying…' : 'Verify code'}
               </button>
               <button type="button" onClick={resendOtp} disabled={busy}
-                className="w-full text-sm font-medium text-brand-600 hover:underline disabled:opacity-50">
-                Didn't get it? Resend code
+                className="w-full text-sm font-medium text-brand-link hover:underline disabled:opacity-50">
+                Didn&apos;t get it? Resend code
               </button>
-              <p className="text-center text-xs text-zinc-400">Code expires in 10 minutes.</p>
+              <p className="text-center text-xs text-muted">Code expires in 10 minutes.</p>
             </form>
           )}
 
           {step === 'docs' && (
             <form onSubmit={handleDocs} className="mt-6 space-y-4">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="font-bold">🛡️ Owner authentication proof</h2>
-                <p className="mt-1 text-sm text-zinc-500">
+              <div className="rounded-xl border border-line bg-white p-5">
+                <h2 className="font-display font-bold text-ink">Owner authentication proof</h2>
+                <p className="mt-1 text-sm text-muted">
                   Upload a government photo ID (Aadhaar, PAN, driving licence, passport
                   or voter ID) — image or PDF. Our team reviews it within 24–48 hours.
                 </p>
-                <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 p-8 text-center hover:border-brand-500 dark:border-zinc-700">
-                  <span className="text-3xl">📄</span>
-                  <span className="mt-2 text-sm font-semibold">
+                <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line p-8 text-center hover:border-brand-action">
+                  <FileUp className="h-8 w-8 text-muted" strokeWidth={2} />
+                  <span className="mt-2 text-sm font-semibold text-ink">
                     {idFile ? idFile.name : 'Tap to upload your ID'}
                   </span>
-                  <span className="text-xs text-zinc-400">JPG · PNG · PDF, max 5 MB</span>
+                  <span className="text-xs text-muted">JPG · PNG · PDF, max 5 MB</span>
                   <input
                     type="file"
                     accept="image/*,.pdf"
@@ -776,31 +797,32 @@ function RegisterForm() {
               </div>
 
               {error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-                  {error}
+                <p className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-text dark:bg-red-950">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
+                  <span>{error}</span>
                 </p>
               )}
 
               {notice && (
-                <p className="rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950 dark:text-green-300">
+                <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">
                   {notice}
                 </p>
               )}
 
               <button type="submit" disabled={busy}
-                className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+                className="w-full rounded-lg bg-brand-action py-3 font-semibold text-on-dark hover:bg-brand-700 disabled:opacity-50">
                 {busy ? 'Submitting…' : 'Submit for verification'}
               </button>
-              <p className="text-center text-xs text-zinc-400">
-                You won't be able to log in until our team verifies your ID.
+              <p className="text-center text-xs text-muted">
+                You won&apos;t be able to log in until our team verifies your ID.
               </p>
             </form>
           )}
 
           {step === 'details' && !needsReg && (
-            <p className="mt-6 text-center text-sm text-zinc-500">
+            <p className="mt-6 text-center text-sm text-muted">
               Already have an account?{' '}
-              <Link href="/login" className="font-medium text-brand-600 hover:underline">
+              <Link href="/login" className="font-medium text-brand-link hover:underline">
                 Log in
               </Link>
             </p>

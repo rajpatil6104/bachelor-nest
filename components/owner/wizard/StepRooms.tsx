@@ -29,7 +29,7 @@ function SpaceFields({
   showBeds: boolean;
 }) {
   return (
-    <div className={`mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-700 ${showBeds ? 'sm:grid-cols-5' : 'sm:grid-cols-4'}`}>
+    <div className={`mb-3 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-4 ${showBeds ? 'sm:grid-cols-5' : 'sm:grid-cols-4'}`}>
       <input value={s.label} onChange={(e) => onChange({ label: e.target.value })}
         placeholder="Name — e.g. Master bedroom" className={inputCls} />
       {showBeds && (
@@ -53,13 +53,13 @@ function SpaceFields({
         onChange={(e) => onChange({ deposit: Number(e.target.value) })}
         placeholder="Deposit ₹" title="Deposit" className={inputCls} />
       <div className="flex items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={s.available}
             onChange={(e) => onChange({ available: e.target.checked })}
-            className="h-4 w-4 accent-teal-600" />
+            className="h-4 w-4 accent-[#0A7C77]" />
           Available
         </label>
-        <button type="button" onClick={onRemove} className="text-sm text-red-600 hover:underline">
+        <button type="button" onClick={onRemove} className="text-sm text-red-text hover:underline">
           Remove
         </button>
       </div>
@@ -80,24 +80,24 @@ export default function StepRooms({
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-red-500">Step 2 of 6 · Flats & Rooms</p>
-        <h2 className="mt-1 text-3xl font-bold italic">Add your flats & rooms.</h2>
-        <p className="mt-1 text-zinc-500">Choose how often you collect rent, then add your spaces.</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-action">Step 2 of 6 · Rooms &amp; prices</p>
+        <h2 className="mt-1 font-display text-2xl font-bold text-ink">Add your flats &amp; rooms.</h2>
+        <p className="mt-1 text-sm text-muted">Choose how often you collect rent, then add your spaces.</p>
       </div>
 
-      <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="text-lg font-bold">Rent collection</h3>
-        <p className="text-sm text-zinc-500">How often do you collect rent?</p>
+      <div className="rounded-xl border border-line bg-white p-6">
+        <h3 className="font-display text-lg font-bold text-ink">Rent collection</h3>
+        <p className="text-sm text-muted">How often do you collect rent?</p>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CYCLES.map((c) => (
             <button
               key={c.value}
               type="button"
               onClick={() => update({ rentCycle: c.value })}
-              className={`rounded-2xl border-2 py-3 font-semibold transition ${
+              className={`h-10 rounded-lg border-2 font-semibold transition ${
                 draft.rentCycle === c.value
-                  ? 'border-red-500 bg-red-50 text-red-600 dark:bg-red-950'
-                  : 'border-zinc-200 dark:border-zinc-700'
+                  ? 'border-brand-action bg-brand-50 text-brand-action'
+                  : 'border-line text-ink'
               }`}
             >
               {c.label}
@@ -107,16 +107,16 @@ export default function StepRooms({
       </div>
 
       {draft.type === 'flat' ? (
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-xl border border-line bg-white p-6">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-lg font-bold">Spaces & monthly pricing</h3>
+            <h3 className="font-display text-lg font-bold text-ink">Spaces &amp; monthly pricing</h3>
             <button type="button"
               onClick={() => setFlatSpaces([...draft.flatSpaces, { room_type: 'single', label: '', total_beds: 1, rent_per_bed: 8000, deposit: 16000, available: true }])}
-              className="text-sm font-semibold text-brand-600 hover:underline">
+              className="text-sm font-semibold text-brand-action hover:underline">
               + Add space
             </button>
           </div>
-          <p className="mb-3 text-xs text-zinc-500">Name each rentable space with its own monthly rent. Untick spaces already occupied.</p>
+          <p className="mb-3 text-xs text-muted">Name each rentable space with its own monthly rent. Untick spaces already occupied.</p>
           {draft.flatSpaces.map((s, i) => (
             <SpaceFields key={i} s={s} showBeds={false}
               onChange={(p) => setFlatSpaces(draft.flatSpaces.map((x, j) => (j === i ? { ...x, ...p } : x)))}
@@ -124,8 +124,8 @@ export default function StepRooms({
           ))}
         </div>
       ) : draft.type === 'room' ? (
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <h3 className="text-lg font-bold">Room & monthly pricing</h3>
+        <div className="rounded-xl border border-line bg-white p-6">
+          <h3 className="font-display text-lg font-bold text-ink">Room &amp; monthly pricing</h3>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <select value={draft.roomInfo.label}
               onChange={(e) => update({ roomInfo: { ...draft.roomInfo, label: e.target.value } })}
@@ -139,21 +139,21 @@ export default function StepRooms({
             <input type="number" min={0} value={draft.roomInfo.deposit}
               onChange={(e) => update({ roomInfo: { ...draft.roomInfo, deposit: Number(e.target.value) } })}
               placeholder="Deposit ₹" className={inputCls} />
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-ink">
               <input type="checkbox" checked={draft.roomInfo.available}
                 onChange={(e) => update({ roomInfo: { ...draft.roomInfo, available: e.target.checked } })}
-                className="h-4 w-4 accent-teal-600" />
+                className="h-4 w-4 accent-[#0A7C77]" />
               Available
             </label>
           </div>
         </div>
       ) : (
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-xl border border-line bg-white p-6">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-lg font-bold">Rooms & pricing</h3>
+            <h3 className="font-display text-lg font-bold text-ink">Rooms &amp; pricing</h3>
             <button type="button"
               onClick={() => setRooms([...draft.rooms, { room_type: 'double', label: '', total_beds: 4, rent_per_bed: 7000, deposit: 7000, available: true }])}
-              className="text-sm font-semibold text-brand-600 hover:underline">
+              className="text-sm font-semibold text-brand-action hover:underline">
               + Add room type
             </button>
           </div>

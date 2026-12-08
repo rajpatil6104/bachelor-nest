@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -7,20 +7,25 @@ import CookieConsent from "@/components/CookieConsent";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
 
-// Self-hosted Geist (was next/font/google): the Google Fonts download
-// fails offline and only warns, but self-hosting means dev works fully
-// offline and production never depends on fonts.googleapis.com.
-const geistSans = localFont({
-  src: "./fonts/Geist-Variable.woff2",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+// Fonts (Figma brand tokens): Plus Jakarta Sans for headings + Inter for
+// body, loaded via next/font/google — the fonts are downloaded at build
+// time and self-hosted from the deployment, so no Google request happens
+// at runtime and no local font files are needed in the repo.
+// NOTE: the variables are deliberately named --font-inter / --font-jakarta,
+// NOT --font-sans / --font-display. globals.css maps them to the font-sans
+// / font-display utilities with @theme inline (the documented Next +
+// Tailwind v4 pattern). Naming a next/font variable the same as the theme
+// token would emit `:root { --font-sans: var(--font-sans) }` — a
+// self-referential variable that resolves to invalid and breaks the font.
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
   display: "swap",
 });
 
-const geistMono = localFont({
-  src: "./fonts/GeistMono-Variable.woff2",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -92,13 +97,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <InlineScript html={themeScript} />
       </head>
-      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-navy-950 dark:text-zinc-100">
+      <body className="min-h-full flex flex-col bg-bg font-sans text-ink">
         <ThemeProvider>
           <AuthProvider>
             <Navbar />

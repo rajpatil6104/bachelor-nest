@@ -61,13 +61,13 @@ export default function GoogleButton({ role, label, disabled, mode }: { role: Ro
         type="button"
         onClick={handle}
         disabled={busy || disabled}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-white px-4 py-3 font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+        className="flex w-full items-center justify-center gap-3 rounded-lg border border-line bg-white px-4 py-3 font-sans text-sm font-semibold text-ink shadow-sm hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <GoogleMark />
         {busy ? 'Opening Google…' : (label ?? 'Continue with Google')}
       </button>
       {error && (
-        <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-text dark:bg-red-950">
           {error}
         </p>
       )}

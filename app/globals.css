@@ -3,8 +3,14 @@
 /* Class-based dark mode so users can toggle theme manually */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* BachelorsNest brand palette — sampled from the company logo */
+/* BachelorsNest design tokens — Figma collection "BachelorsNest / Brand",
+   audit §C1. Light values live in @theme; the Dark column is applied by
+   overriding the same --color-* variables under .dark (Tailwind v4
+   utilities read the variables at runtime, so the switch is instant and
+   needs no duplicate utility definitions). */
 @theme {
+  /* Brand teal scale */
+  --color-brand: #42bfbc;
   --color-brand-50: #effdfc;
   --color-brand-100: #c9f9f5;
   --color-brand-200: #94f1e9;
@@ -16,32 +22,159 @@
   --color-brand-800: #10605d;
   --color-brand-900: #134e4c;
   --color-brand-950: #042f2e;
+  /* Primary button / primary text teal — same in both modes */
+  --color-brand-action: #0a7c77;
+  --color-brand-link: #0a7c77;
+  --color-brand-ink: #0e6f6b;
 
+  /* Navy */
+  --color-navy: #04334b;
   --color-navy-700: #1d5465;
   --color-navy-800: #0d4258;
   --color-navy-900: #07334b;
   --color-navy-950: #042433;
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Surfaces / text / lines */
+  --color-ink: #18181b;
+  --color-muted: #71717a;
+  --color-line: #e4e4e7;
+  --color-bg: #fafafa;
+  --color-white: #ffffff;
+  /* Real white for text/icons sitting on navy, brand or other dark
+     surfaces — stays white in both modes (audit: on-dark/white). */
+  --color-on-dark: #ffffff;
+
+  /* Warm amber — sparingly; NEVER plain amber for text on light (3.19:1).
+     Rating numbers and amber text always use amber-800 (§A10). */
+  --color-accent: #d97706;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+
+  /* Green — green-solid is the Approve-button green */
+  --color-green: #059669;
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-700: #047857;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
+  --color-green-950: #052e16;
+  --color-green-solid: #047857;
+
+  /* Red */
+  --color-red: #dc2626;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-red-950: #450a0a;
+  --color-red-text: #dc2626;
+
+  /* Neutrals */
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-grey-500: #6b7280;
+
+  /* Blue / purple tints */
+  --color-blue-50: #eff6ff;
+  --color-blue-900: #172554;
+  --color-purple-50: #faf5ff;
+  --color-purple-900: #3b0764;
+}
+
+/* Fonts — Plus Jakarta Sans (headings) + Inter (body), via
+   next/font/google (variables --font-jakarta / --font-inter on <html>).
+   @theme inline: the values are NOT emitted as :root variables, the
+   utilities reference var(--font-*) directly. The variable names must
+   differ from the theme token names — see the note in app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-jakarta);
+}
+
+/* Dark-mode token values (audit §C1, Dark column, verbatim). These
+   override the @theme light values wherever .dark is set. */
+.dark {
+  --color-brand-link: #26c9bf;
+  --color-brand-ink: #5ce3d8;
+
+  --color-ink: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-line: #27272a;
+  --color-bg: #042433;
+  --color-white: #18181b;
+
+  --color-amber-50: #451a03;
+  --color-amber-100: #78350f;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fde68a;
+
+  --color-green: #34d399;
+  --color-green-50: #052e16;
+  --color-green-100: #14532d;
+  --color-green-700: #bbf7d0;
+  --color-green-800: #bbf7d0;
+  --color-green-900: #86efac;
+
+  --color-red-50: #450a0a;
+  --color-red-100: #7f1d1d;
+  --color-red-200: #991b1b;
+  --color-red-800: #fecaca;
+  --color-red-900: #fecaca;
+  --color-red-text: #fca5a5;
+
+  --color-neutral-100: #27272a;
+  --color-neutral-200: #3f3f46;
+  --color-neutral-300: #52525b;
+  --color-neutral-600: #d4d4d8;
+  --color-neutral-700: #d4d4d8;
+  --color-neutral-800: #f4f4f5;
+  --color-grey-500: #a1a1aa;
+
+  --color-blue-50: #172554;
+  --color-blue-900: #bfdbfe;
+  --color-purple-50: #3b0764;
+  --color-purple-900: #e9d5ff;
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --foreground: #18181b;
   color-scheme: light;
 }
 
 .dark {
   --background: #042433;
-  --foreground: #ededed;
+  --foreground: #f4f4f5;
   color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Headings use Plus Jakarta Sans. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Mobile safety net: the page itself must never scroll sideways,

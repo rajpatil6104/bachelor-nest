@@ -2,11 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { CalendarDays, CheckCircle2, Info } from 'lucide-react';
 import { createInquiry } from '@/lib/db';
 import { notifyEvent } from '@/lib/notify';
 import { useAuth } from '@/lib/auth';
 
-export default function BookVisit({ listingId }: { listingId: string }) {
+// Date-only visit booking (audit §B2: no time field). On a demo listing
+// visits are disabled entirely — isDemo shows a short note instead.
+export default function BookVisit({
+  listingId,
+  isDemo = false,
+}: {
+  listingId: string;
+  isDemo?: boolean;
+}) {
   const { user } = useAuth();
   const [date, setDate] = useState('');
   const [message, setMessage] = useState('');
@@ -14,10 +23,25 @@ export default function BookVisit({ listingId }: { listingId: string }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
 
+  if (isDemo) {
+    return (
+      <div className="rounded-lg border border-line bg-bg p-4 text-sm text-muted">
+        <p className="inline-flex items-center gap-1.5 font-semibold text-ink">
+          <Info className="h-4 w-4" strokeWidth={2} />
+          Sample listing
+        </p>
+        <p className="mt-1">
+          This is a demo stay shown until real listings appear — visits
+          can&apos;t be booked on it.
+        </p>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
-      <div className="rounded-xl border border-dashed border-zinc-300 p-4 text-center text-sm text-zinc-500 dark:border-zinc-700">
-        <Link href={`/login?next=/listing/${listingId}`} className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+      <div className="rounded-lg border border-dashed border-line p-4 text-center text-sm text-muted">
+        <Link href={`/login?next=/listing/${listingId}`} className="font-medium text-brand-link hover:underline">
           Log in
         </Link>{' '}
         to book a visit to this place.
@@ -31,8 +55,12 @@ export default function BookVisit({ listingId }: { listingId: string }) {
 
   if (sent) {
     return (
-      <div className="rounded-xl bg-green-50 p-4 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">
-        ✅ Visit request sent! The owner will accept it soon — track it under{' '}
+      <div className="rounded-lg bg-green-50 p-4 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
+          Visit request sent!
+        </span>{' '}
+        The owner will accept it soon — track it under{' '}
         <Link href="/visits" className="font-semibold underline">
           My visits
         </Link>
@@ -55,8 +83,8 @@ export default function BookVisit({ listingId }: { listingId: string }) {
       });
       if (inquiryId) void notifyEvent('visit_requested', { inquiryId });
       setSent(true);
-    } catch (err: any) {
-      setError(err?.message ?? 'Could not send the request. Try again.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not send the request. Try again.');
     } finally {
       setBusy(false);
     }
@@ -64,11 +92,14 @@ export default function BookVisit({ listingId }: { listingId: string }) {
 
   const today = new Date().toISOString().split('T')[0];
   const inputCls =
-    'w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800';
+    'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand-action';
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-      <h3 className="font-semibold">📅 Book a visit</h3>
+    <form onSubmit={handleSubmit} className="rounded-lg border border-line p-4">
+      <h3 className="inline-flex items-center gap-2 font-semibold text-ink">
+        <CalendarDays className="h-5 w-5 text-brand-action" strokeWidth={2} />
+        Book a visit
+      </h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <input
           type="date"
@@ -77,6 +108,7 @@ export default function BookVisit({ listingId }: { listingId: string }) {
           value={date}
           onChange={(e) => setDate(e.target.value)}
           className={inputCls}
+          aria-label="Preferred visit date"
         />
         <input
           value={message}
@@ -85,11 +117,11 @@ export default function BookVisit({ listingId }: { listingId: string }) {
           className={inputCls}
         />
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-text">{error}</p>}
       <button
         type="submit"
         disabled={busy}
-        className="mt-3 w-full rounded-xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+        className="mt-3 w-full rounded-lg bg-brand-action py-2.5 font-semibold text-on-dark hover:opacity-90 disabled:opacity-50"
       >
         {busy ? 'Sending…' : 'Request visit'}
       </button>

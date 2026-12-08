@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Check, Flag } from 'lucide-react';
 import { createReport, getMyOpenReport } from '@/lib/db';
 import { useAuth } from '@/lib/auth';
 import { REPORT_REASONS, ReportReason } from '@/lib/types';
@@ -30,9 +31,9 @@ export default function ReportListing({ listingId }: { listingId: string }) {
 
   if (!user) {
     return (
-      <p className="mt-4 text-center text-sm text-zinc-400">
+      <p className="mt-4 text-center text-sm text-muted">
         Something wrong with this listing?{' '}
-        <Link href={`/login?next=/listing/${listingId}`} className="font-medium hover:underline">
+        <Link href={`/login?next=/listing/${listingId}`} className="font-medium text-brand-link hover:underline">
           Log in to report it
         </Link>
       </p>
@@ -41,16 +42,18 @@ export default function ReportListing({ listingId }: { listingId: string }) {
 
   if (done) {
     return (
-      <p className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-center text-sm text-green-800 dark:bg-green-950 dark:text-green-200">
-        ✓ Reported — thanks. Our team will review this listing.
+      <p className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-green-50 px-4 py-3 text-center text-sm text-green-800">
+        <Check size={16} strokeWidth={2} aria-hidden />
+        Reported — thanks. Our team will review this listing.
       </p>
     );
   }
 
   if (already) {
     return (
-      <p className="mt-4 text-center text-sm text-zinc-400">
-        🚩 You've reported this listing — it's under review.
+      <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-muted">
+        <Flag size={16} strokeWidth={2} aria-hidden />
+        You&apos;ve reported this listing — it&apos;s under review.
       </p>
     );
   }
@@ -60,9 +63,10 @@ export default function ReportListing({ listingId }: { listingId: string }) {
       <div className="mt-4 text-center">
         <button
           onClick={() => setOpen(true)}
-          className="text-sm font-medium text-zinc-400 hover:text-red-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-red-text hover:underline"
         >
-          🚩 Report this listing
+          <Flag size={16} strokeWidth={2} aria-hidden />
+          Report this listing
         </button>
       </div>
     );
@@ -90,11 +94,14 @@ export default function ReportListing({ listingId }: { listingId: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-4 rounded-2xl border border-red-200 bg-red-50/50 p-4 dark:border-red-900 dark:bg-red-950/30"
+      className="mt-4 rounded-xl border border-red-200 bg-red-50/50 p-4 dark:border-red-900 dark:bg-red-950/30"
     >
-      <h3 className="font-semibold">🚩 Report this listing</h3>
-      <p className="mt-1 text-sm text-zinc-500">
-        What's wrong with it? Our team reviews every report.
+      <h3 className="flex items-center gap-2 font-display font-semibold text-ink">
+        <Flag size={16} strokeWidth={2} aria-hidden />
+        Report this listing
+      </h3>
+      <p className="mt-1 text-sm text-muted">
+        What&apos;s wrong with it? Our team reviews every report.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {REPORT_REASONS.map((r) => (
@@ -102,10 +109,10 @@ export default function ReportListing({ listingId }: { listingId: string }) {
             type="button"
             key={r}
             onClick={() => setReason(r)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+            className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
               reason === r
-                ? 'bg-red-600 text-white'
-                : 'bg-white text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                ? 'border-red-600 bg-red-600 text-on-dark'
+                : 'border-line bg-white text-muted hover:border-red-300'
             }`}
           >
             {r}
@@ -118,21 +125,21 @@ export default function ReportListing({ listingId }: { listingId: string }) {
         rows={2}
         maxLength={500}
         placeholder="Anything else we should know? (optional)"
-        className="mt-3 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        className="mt-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted"
       />
       {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
       <div className="mt-3 flex gap-2">
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+          className="h-10 rounded-lg bg-red-600 px-5 text-sm font-semibold text-on-dark hover:bg-red-700 disabled:opacity-60"
         >
           {busy ? 'Sending…' : 'Submit report'}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-xl border border-zinc-300 px-5 py-2 text-sm font-semibold dark:border-zinc-700"
+          className="h-10 rounded-lg border border-line px-5 text-sm font-semibold text-ink"
         >
           Cancel
         </button>

@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-center text-sm text-zinc-500">Loading chats…</p>}>
+    <Suspense fallback={<p className="p-6 text-center text-sm text-muted">Loading chats…</p>}>
       <ChatInbox />
     </Suspense>
   );

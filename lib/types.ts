@@ -170,6 +170,24 @@ export const listingAvailableBeds = (listing: Listing) =>
 export const minRent = (listing: Listing) =>
   listing.rooms.length ? Math.min(...listing.rooms.map((r) => r.rent_per_bed)) : 0;
 
+// Lowest rent / deposit over rooms that still have a free bed. minRent()
+// above wrongly includes full rooms (e.g. Sunrise's Triple at ₹6,500 is
+// full, so it must never be the headline price); use these for every
+// displayed price — see audit §B1. Returns 0 when no room has a free bed
+// (callers fall back to minRent() and show the Full state).
+const availableRooms = (listing: Listing) =>
+  listing.rooms.filter((r) => availableBeds(r) > 0);
+
+export const lowestAvailableRent = (listing: Listing) => {
+  const rooms = availableRooms(listing);
+  return rooms.length ? Math.min(...rooms.map((r) => r.rent_per_bed)) : 0;
+};
+
+export const lowestAvailableDeposit = (listing: Listing) => {
+  const rooms = availableRooms(listing);
+  return rooms.length ? Math.min(...rooms.map((r) => r.deposit)) : 0;
+};
+
 export const TYPE_LABELS: Record<ListingType, string> = {
   pg: 'PG',
   hostel: 'Hostel',

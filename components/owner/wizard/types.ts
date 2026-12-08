@@ -59,7 +59,7 @@ export const initialDraft = (): WizardDraft => ({
 });
 
 export const inputCls =
-  'w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 dark:border-zinc-700';
+  'w-full rounded-lg border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-brand-action focus:outline-none';
 
 export const TYPE_CARDS: { value: ListingType; title: string; desc: string }[] = [
   { value: 'pg', title: 'PG', desc: 'Students & pros' },

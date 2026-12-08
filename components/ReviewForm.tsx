@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Lock, Star } from 'lucide-react';
 import { getMyReview, hasCompletedVisit, submitReview } from '@/lib/db';
 import { useAuth } from '@/lib/auth';
 
+// Overall rating + comment only — no per-category inputs (the Review
+// model has no categories, audit §B2). Unlocks after a completed visit;
+// a tenant who already reviewed can edit theirs.
 export default function ReviewForm({
   listingId,
   onSubmitted,
@@ -41,8 +45,8 @@ export default function ReviewForm({
 
   if (!user) {
     return (
-      <div className="mt-4 rounded-xl border border-dashed border-zinc-300 p-4 text-center text-sm dark:border-zinc-700">
-        <Link href={`/login?next=/listing/${listingId}`} className="font-medium text-brand-700 dark:text-brand-300">
+      <div className="mt-4 rounded-lg border border-dashed border-line p-4 text-center text-sm text-muted">
+        <Link href={`/login?next=/listing/${listingId}`} className="font-medium text-brand-link hover:underline">
           Log in
         </Link>{' '}
         as a bachelor to write a review.
@@ -55,9 +59,12 @@ export default function ReviewForm({
   // A tenant who already reviewed can keep editing theirs.
   if (checked && !existing && !visited) {
     return (
-      <div className="mt-4 rounded-xl border border-dashed border-zinc-300 p-4 text-center text-sm text-zinc-500 dark:border-zinc-700">
-        🔒 Reviews unlock after a visit.{' '}
-        <Link href="#book-visit" className="font-medium text-brand-700 dark:text-brand-300">
+      <div className="mt-4 rounded-lg border border-dashed border-line p-4 text-center text-sm text-muted">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <Lock className="h-4 w-4" strokeWidth={2} />
+          Reviews unlock after a visit.
+        </span>{' '}
+        <Link href="#book-visit" className="font-medium text-brand-link hover:underline">
           Book a visit
         </Link>{' '}
         — once the owner confirms the visit happened, you can review this stay.
@@ -85,8 +92,8 @@ export default function ReviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <h3 className="font-semibold">
+    <form onSubmit={handleSubmit} className="mt-4 rounded-lg border border-line bg-white p-4">
+      <h3 className="font-semibold text-ink">
         {existing ? 'Your review (edit anytime)' : 'Write a review'}
       </h3>
       <div className="mt-2 flex gap-1" onMouseLeave={() => setHover(0)}>
@@ -97,13 +104,16 @@ export default function ReviewForm({
             onClick={() => setRating(i)}
             onMouseEnter={() => setHover(i)}
             aria-label={`${i} star${i > 1 ? 's' : ''}`}
-            className={`text-3xl transition ${
-              i <= (hover || rating)
-                ? 'text-amber-500'
-                : 'text-zinc-300 dark:text-zinc-700'
-            }`}
+            className="transition"
           >
-            ★
+            <Star
+              className={`h-8 w-8 ${
+                i <= (hover || rating)
+                  ? 'fill-amber-500 text-amber-500'
+                  : 'fill-neutral-200 text-neutral-300 dark:fill-neutral-700 dark:text-neutral-700'
+              }`}
+              strokeWidth={2}
+            />
           </button>
         ))}
       </div>
@@ -113,13 +123,13 @@ export default function ReviewForm({
         rows={3}
         maxLength={500}
         placeholder="How was the stay? Food, owner, rules, location…"
-        className="mt-3 w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-2 text-sm dark:border-zinc-700"
+        className="mt-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand-action"
       />
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-text">{error}</p>}
       <button
         type="submit"
         disabled={saving}
-        className="mt-3 rounded-xl bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+        className="mt-3 rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-on-dark hover:opacity-90 disabled:opacity-60"
       >
         {saving ? 'Saving…' : existing ? 'Update review' : 'Post review'}
       </button>

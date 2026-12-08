@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Heart } from 'lucide-react';
 import { getFavoriteIds, toggleFavorite } from '@/lib/db';
 import { useAuth } from '@/lib/auth';
 
@@ -42,7 +43,8 @@ export default function FavoriteButton({
     }
   }
 
-  const dims = size === 'lg' ? 'h-11 w-11 text-2xl' : 'h-9 w-9 text-xl';
+  const dims = size === 'lg' ? 'h-11 w-11' : 'h-9 w-9';
+  const iconSize = size === 'lg' ? 24 : 20;
 
   return (
     <button
@@ -50,11 +52,11 @@ export default function FavoriteButton({
       disabled={busy}
       aria-label={saved ? 'Remove from saved' : 'Save this stay'}
       title={saved ? 'Remove from saved' : 'Save this stay'}
-      className={`${dims} flex items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur transition hover:scale-110 disabled:opacity-60 dark:bg-zinc-900/90 ${
-        saved ? 'text-red-500' : 'text-zinc-400 hover:text-red-400'
+      className={`${dims} flex items-center justify-center rounded-full border border-line bg-white/90 shadow-md backdrop-blur transition hover:scale-110 disabled:opacity-60 ${
+        saved ? 'text-red-text' : 'text-muted hover:text-red-text'
       }`}
     >
-      {saved ? '♥' : '♡'}
+      <Heart size={iconSize} strokeWidth={2} aria-hidden fill={saved ? 'currentColor' : 'none'} />
     </button>
   );
 }

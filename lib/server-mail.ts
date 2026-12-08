@@ -37,12 +37,17 @@ export function esc(s: string): string {
 }
 
 export interface BrandedEmail {
+  // Kept for caller compatibility — the Figma email designs (OTP
+  // 132:4088, Visit-confirmed 132:4105) carry no emoji, so it is not
+  // rendered.
   emoji: string;
   heading: string;
   bodyHtml: string; // paragraphs, already-escaped HTML
   ctaText?: string;
   ctaPath?: string; // e.g. '/owner' — joined with NEXT_PUBLIC_SITE_URL
 }
+
+const CONTACT_EMAIL = 'contact.bachelorsnest@gmail.com';
 
 export async function renderBrandedEmail(e: BrandedEmail): Promise<string> {
   const logo = await loadLogo();
@@ -53,13 +58,16 @@ export async function renderBrandedEmail(e: BrandedEmail): Promise<string> {
   const cta =
     e.ctaText && e.ctaPath && url
       ? `<tr><td align="center" style="padding:8px 0 8px;">
-           <a href="${url}${e.ctaPath}" style="display:inline-block;background-color:#04334B;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 40px;border-radius:12px;">${esc(e.ctaText)}</a>
+           <a href="${url}${e.ctaPath}" style="display:inline-block;background-color:#0A7C77;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 40px;border-radius:12px;">${esc(e.ctaText)}</a>
          </td></tr>`
       : '';
+  const settingsLink = url
+    ? `<a href="${url}/settings" style="color:#6B7280;text-decoration:underline;">Settings</a>`
+    : 'Settings';
 
   return `<!DOCTYPE html>
-<html><body style="margin:0;padding:0;background-color:#eef4f4;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef4f4;padding:32px 16px;">
+<html><body style="margin:0;padding:0;background-color:#fafafa;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fafafa;padding:32px 16px;">
 <tr><td align="center">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border-radius:20px;overflow:hidden;">
 <tr><td style="background-color:#04334B;padding:28px 32px;" align="center">
@@ -67,15 +75,17 @@ ${logoBlock}
 <div style="color:#42BFBC;font-size:13px;font-weight:bold;letter-spacing:3px;margin-top:10px;">BACHELORSNEST</div>
 </td></tr>
 <tr><td style="padding:36px 36px 12px;" align="center">
-<div style="font-size:44px;">${e.emoji}</div>
 <h1 style="color:#04334B;font-size:26px;margin:12px 0 8px;font-family:Arial,Helvetica,sans-serif;">${e.heading}</h1>
 <div style="color:#4b5563;font-size:15px;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">
 ${e.bodyHtml}
 </div>
 </td></tr>
 ${cta}
-<tr><td align="center" style="padding:20px 36px 36px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9ca3af;">
-— Team BachelorsNest 🪹
+<tr><td align="center" style="padding:20px 36px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6B7280;">
+&copy; 2026 BachelorsNest &middot; ${CONTACT_EMAIL}
+</td></tr>
+<tr><td align="center" style="padding:0 36px 36px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6B7280;">
+You got this email because you have a BachelorsNest account. Manage alerts and notifications in ${settingsLink}.
 </td></tr>
 </table>
 </td></tr>

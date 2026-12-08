@@ -4,6 +4,12 @@ import { FlatmateInterest, FlatmateKind, FlatmatePost, Inquiry, Listing, Listing
 
 // Data layer: uses Supabase when configured, otherwise demo data.
 
+// Demo listings are the 5 mock stays (ids demo-1..demo-5). A listing is a
+// demo listing iff its id carries the 'demo-' prefix — that is the only
+// place demo status is derived from; lib/types.ts is untouched.
+export const isDemoListing = (listing: Pick<Listing, 'id'>): boolean =>
+  listing.id.startsWith('demo-');
+
 // ---- Demo-mode listing edits/deletes (persisted in localStorage) ----
 const DEMO_EDITS_KEY = 'bn-demo-listing-edits';
 const DEMO_DELETED_KEY = 'bn-demo-deleted-listings';
@@ -70,6 +76,14 @@ export async function getListings(filters: SearchFilters = {}): Promise<Listing[
         listings = listings.filter((l) => l.rooms.some((r) => r.rent_per_bed <= filters.maxBudget!));
       if (filters.roomType)
         listings = listings.filter((l) => l.rooms.some((r) => r.room_type === filters.roomType));
+      if (listings.length === 0 && !(await hasAnyApprovedListings(sb))) {
+        // Live DB has zero approved stays at all: show the 5 sample
+        // listings instead of "0 stays found". They disappear on their
+        // own once a real listing is approved. Note this is the
+        // *unfiltered* approved count — a filter that matches nothing
+        // while real stays exist still returns [] (genuinely empty).
+        return demoListings(filters);
+      }
       return await withLiveRatings(sb, listings);
     } catch (err) {
       // Offline (or Supabase unreachable): show demo stays instead of 500ing.
@@ -82,6 +96,19 @@ export async function getListings(filters: SearchFilters = {}): Promise<Listing[
   return demoListings(filters);
 }
 
+// True when at least one approved listing exists in the live DB. Used only
+// to decide whether the demo fallback applies — never to hide real stays.
+async function hasAnyApprovedListings(
+  sb: NonNullable<ReturnType<typeof getSupabase>>
+): Promise<boolean> {
+  const { data, error } = await sb
+    .from('listings')
+    .select('id')
+    .eq('status', 'approved')
+    .limit(1);
+  return !error && (data ?? []).length > 0;
+}
+
 export async function getListing(id: string): Promise<Listing | null> {
   const sb = getSupabase();
   if (sb) {
@@ -90,9 +117,21 @@ export async function getListing(id: string): Promise<Listing | null> {
       .select('*, rooms(*)')
       .eq('id', id)
       .single();
-    if (error) return null;
-    const [rated] = await withLiveRatings(sb, [data as Listing]);
-    return rated;
+    if (!error && data) {
+      const [rated] = await withLiveRatings(sb, [data as Listing]);
+      return rated;
+    }
+    // Demo detail pages must resolve while the demo fallback is active:
+    // a demo id only exists in the mock data, so serve it when the live
+    // DB has no approved stays at all. Otherwise a demo card would 404.
+    if (id.startsWith('demo-') && !(await hasAnyApprovedListings(sb))) {
+      const found =
+        hideDemoSuspendedOwners(applyDemoListingState(MOCK_LISTINGS)).find(
+          (l) => l.id === id
+        ) ?? null;
+      return found ? withDemoRatings([found])[0] : null;
+    }
+    return null;
   }
   const found = hideDemoSuspendedOwners(applyDemoListingState(MOCK_LISTINGS)).find((l) => l.id === id) ?? null;
   return found ? withDemoRatings([found])[0] : null;
@@ -391,7 +430,14 @@ export async function getFavoriteIds(tenantId: string): Promise<string[]> {
       .select('listing_id')
       .eq('tenant_id', tenantId);
     if (error) throw error;
-    return (data ?? []).map((r: any) => r.listing_id as string);
+    // Demo stays are favourited locally even when Supabase is connected
+    // (their ids don't exist in the live listings table, so a live
+    // insert would fail the FK) — merge both sources.
+    const live = (data ?? []).map((r: { listing_id: string }) => r.listing_id);
+    const demo = readDemoFavorites()
+      .filter((f) => f.tenant_id === tenantId)
+      .map((f) => f.listing_id);
+    return [...new Set([...live, ...demo])];
   }
   return readDemoFavorites()
     .filter((f) => f.tenant_id === tenantId)
@@ -406,9 +452,19 @@ export async function getFavoriteListings(tenantId: string): Promise<Listing[]> 
       .select('listing_id, listings!inner(*, rooms(*))')
       .eq('tenant_id', tenantId);
     if (error) throw error;
-    return ((data ?? []) as any[])
+    const live = ((data ?? []) as unknown as { listings: Listing }[])
       .map((r) => r.listings)
-      .filter(Boolean) as Listing[];
+      .filter(Boolean);
+    const demoIds = new Set(
+      readDemoFavorites()
+        .filter((f) => f.tenant_id === tenantId)
+        .map((f) => f.listing_id)
+    );
+    if (demoIds.size === 0) return live;
+    const demo = withDemoRatings(
+      applyDemoListingState(MOCK_LISTINGS).filter((l) => demoIds.has(l.id))
+    );
+    return [...live, ...demo];
   }
   const ids = new Set(
     readDemoFavorites()
@@ -423,6 +479,22 @@ export async function toggleFavorite(
   listingId: string
 ): Promise<boolean> {
   // returns true if now favorited
+  // Demo stays are favourited locally even when Supabase is connected
+  // (their ids don't exist in the live listings table).
+  if (listingId.startsWith('demo-')) {
+    const all = readDemoFavorites();
+    const idx = all.findIndex(
+      (f) => f.tenant_id === tenantId && f.listing_id === listingId
+    );
+    if (idx >= 0) {
+      all.splice(idx, 1);
+      writeDemoFavorites(all);
+      return false;
+    }
+    all.push({ tenant_id: tenantId, listing_id: listingId });
+    writeDemoFavorites(all);
+    return true;
+  }
   const sb = getSupabase();
   if (sb) {
     const { data } = await sb
@@ -824,6 +896,15 @@ function writeDemoReviews(reviews: Review[]) {
 }
 
 export async function getReviews(listingId: string): Promise<Review[]> {
+  // Demo listings carry the seeded demo reviews even when Supabase is
+  // connected (their ids never exist in the live reviews table, so a
+  // live query would return [] while the card header shows the demo
+  // average — the two must agree).
+  if (listingId.startsWith('demo-')) {
+    return readDemoReviews()
+      .filter((r) => r.listing_id === listingId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
   const sb = getSupabase();
   if (sb) {
     const { data, error } = await sb
@@ -1192,7 +1273,7 @@ export async function getOwnerProfile(userId: string): Promise<OwnerProfile | nu
   if (sb) {
     const { data, error } = await sb
       .from('profiles')
-      .select('id, role, full_name, phone, email, kyc_status, kyc_docs')
+      .select('id, role, full_name, phone, email, kyc_status, kyc_docs, created_at')
       .eq('id', userId)
       .maybeSingle();
     if (error || !data) return null;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Cookie } from 'lucide-react';
 
 const KEY = 'bn-cookie-consent';
 
@@ -32,20 +33,23 @@ export default function CookieConsent() {
     <div
       role="region"
       aria-label="Cookie notice"
-      className="fixed inset-x-4 bottom-4 z-50 rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 sm:left-auto sm:max-w-sm"
+      className="fixed inset-x-4 bottom-4 z-50 rounded-xl border border-line bg-white p-4 shadow-2xl sm:left-auto sm:max-w-sm"
     >
-      <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-        🍪 We use cookies only to keep you signed in and remember your
-        preferences — no ads, no trackers. See our{' '}
-        <Link href="/cookies" className="font-medium text-brand-700 underline dark:text-brand-400">
-          Cookie Policy
-        </Link>
-        .
+      <p className="flex items-start gap-2 text-sm leading-relaxed text-muted">
+        <Cookie size={16} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0 text-brand-action" />
+        <span>
+          We use cookies only to keep you signed in and remember your
+          preferences — no ads, no trackers. See our{' '}
+          <Link href="/cookies" className="font-medium text-brand-link underline">
+            Cookie Policy
+          </Link>
+          .
+        </span>
       </p>
       <button
         type="button"
         onClick={accept}
-        className="mt-3 w-full rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800 dark:bg-brand-500 dark:text-navy-950 dark:hover:bg-brand-400"
+        className="mt-3 h-10 w-full rounded-lg bg-navy-900 px-4 text-sm font-semibold text-on-dark hover:bg-navy-800 dark:bg-brand-500 dark:text-navy-950 dark:hover:bg-brand-400"
       >
         Got it
       </button>

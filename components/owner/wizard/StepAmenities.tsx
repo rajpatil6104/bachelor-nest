@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { AMENITY_CATEGORIES } from '@/lib/types';
 import { WizardDraft } from './types';
 
@@ -27,14 +28,14 @@ export default function StepAmenities({
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-red-500">Step 4 of 6 · Building Amenities</p>
-        <h2 className="mt-1 text-3xl font-bold italic">What's in the building?</h2>
-        <p className="mt-1 text-zinc-500">Tick the shared facilities tenants will have access to.</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-action">Step 4 of 6 · Amenities</p>
+        <h2 className="mt-1 font-display text-2xl font-bold text-ink">What&apos;s in the building?</h2>
+        <p className="mt-1 text-sm text-muted">Tick the shared facilities tenants will have access to.</p>
       </div>
 
       {AMENITY_CATEGORIES.map((cat) => (
-        <div key={cat.title} className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <h3 className="text-lg font-bold">{cat.title}</h3>
+        <div key={cat.title} className="rounded-xl border border-line bg-white p-6">
+          <h3 className="font-display text-lg font-bold text-ink">{cat.title}</h3>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {cat.items.map((a) => {
               const on = draft.amenities.includes(a);
@@ -43,13 +44,13 @@ export default function StepAmenities({
                   key={a}
                   type="button"
                   onClick={() => toggle(a)}
-                  className={`rounded-2xl border-2 px-4 py-3 text-left font-medium transition ${
+                  className={`flex items-center gap-2 rounded-lg border-2 px-4 py-3 text-left font-medium transition ${
                     on
-                      ? 'border-brand-600 bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200'
-                      : 'border-zinc-200 dark:border-zinc-700'
+                      ? 'border-brand-action bg-brand-50 text-brand-ink'
+                      : 'border-line text-ink'
                   }`}
                 >
-                  {on ? '✓ ' : ''}{a}
+                  {on && <Check size={16} strokeWidth={2} className="shrink-0 text-brand-action" />}{a}
                 </button>
               );
             })}
@@ -57,19 +58,19 @@ export default function StepAmenities({
         </div>
       ))}
 
-      <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="text-lg font-bold">Anything custom?</h3>
-        <p className="text-sm text-zinc-500">Add amenities unique to your building — e.g. “rooftop terrace”.</p>
+      <div className="rounded-xl border border-line bg-white p-6">
+        <h3 className="font-display text-lg font-bold text-ink">Anything custom?</h3>
+        <p className="text-sm text-muted">Add amenities unique to your building — e.g. “rooftop terrace”.</p>
         <div className="mt-3 flex gap-2">
           <input
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustom())}
             placeholder="Type and press Add…"
-            className="flex-1 rounded-xl border border-zinc-300 bg-transparent px-4 py-3 dark:border-zinc-700"
+            className="flex-1 rounded-lg border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-brand-action focus:outline-none"
           />
           <button type="button" onClick={addCustom}
-            className="rounded-xl bg-red-100 px-6 font-semibold text-red-600 dark:bg-red-950">
+            className="h-[46px] rounded-lg bg-brand-action px-6 font-semibold text-on-dark hover:opacity-90">
             Add
           </button>
         </div>
@@ -78,9 +79,9 @@ export default function StepAmenities({
             {draft.amenities
               .filter((a) => !AMENITY_CATEGORIES.some((c) => c.items.includes(a)))
               .map((a) => (
-                <span key={a} className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-800 dark:bg-brand-950 dark:text-brand-200">
+                <span key={a} className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-ink">
                   {a}
-                  <button type="button" onClick={() => toggle(a)} className="font-bold">×</button>
+                  <button type="button" aria-label={`Remove ${a}`} onClick={() => toggle(a)} className="font-bold"><X size={16} strokeWidth={2} /></button>
                 </span>
               ))}
           </div>

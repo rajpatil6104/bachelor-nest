@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { getSupabase } from '@/lib/supabase';
 import { getOwnerProfile, getOwnerSuspended } from '@/lib/db';
@@ -99,14 +100,14 @@ function CallbackHandler() {
   if (phase === 'error') {
     return (
       <div className="mx-auto max-w-md px-4 py-12 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-3xl dark:bg-red-900">
-          ⚠️
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-text dark:bg-red-950">
+          <TriangleAlert className="h-8 w-8" strokeWidth={2} />
         </div>
-        <h1 className="mt-4 text-2xl font-bold">Google sign-in didn&apos;t work</h1>
-        <p className="mt-2 text-sm text-zinc-500">{error}</p>
+        <h1 className="mt-4 font-display text-2xl font-bold text-ink">Google sign-in didn&apos;t work</h1>
+        <p className="mt-2 text-sm text-muted">{error}</p>
         <Link
           href="/login"
-          className="mt-6 inline-block rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700"
+          className="mt-6 inline-block rounded-lg bg-brand-action px-6 py-3 font-semibold text-on-dark hover:bg-brand-700"
         >
           Back to login
         </Link>
@@ -116,16 +117,16 @@ function CallbackHandler() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12 text-center">
-      <div className="text-4xl">🔄</div>
-      <h1 className="mt-4 text-2xl font-bold">Signing you in with Google…</h1>
-      <p className="mt-2 text-sm text-zinc-500">Please wait a moment.</p>
+      <LoaderCircle className="mx-auto h-9 w-9 animate-spin text-brand-action" strokeWidth={2} />
+      <h1 className="mt-4 font-display text-2xl font-bold text-ink">Signing you in with Google…</h1>
+      <p className="mt-2 text-sm text-muted">Please wait a moment.</p>
     </div>
   );
 }
 
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-zinc-500">Loading…</p>}>
+    <Suspense fallback={<p className="p-8 text-muted">Loading…</p>}>
       <CallbackHandler />
     </Suspense>
   );

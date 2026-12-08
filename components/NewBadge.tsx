@@ -14,7 +14,7 @@ export default function NewBadge({ createdAt }: { createdAt?: string }) {
 
   if (!isNew) return null;
   return (
-    <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
+    <span className="rounded-full bg-brand-action px-2 py-0.5 text-xs font-bold text-on-dark">
       NEW
     </span>
   );

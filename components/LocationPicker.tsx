@@ -116,7 +116,7 @@ export default function LocationPicker({
           type="button"
           onClick={findAddress}
           disabled={busy}
-          className="rounded-xl bg-navy-800 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900 disabled:opacity-50"
+          className="rounded-xl bg-navy-800 px-4 py-2 text-sm font-semibold text-on-dark hover:bg-navy-900 disabled:opacity-50"
         >
           {busy ? 'Searching…' : '📍 Find my address'}
         </button>

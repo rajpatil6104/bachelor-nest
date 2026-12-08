@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CircleCheckBig, Lock, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import OwnerGate from '@/components/owner/OwnerGate';
 import LocationPicker from '@/components/LocationPicker';
@@ -18,8 +19,8 @@ import {
 } from '@/lib/types';
 
 const inputCls =
-  'w-full rounded-xl border border-zinc-200 px-3 py-2.5 outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800';
-const labelCls = 'mb-1 block text-sm font-semibold';
+  'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink placeholder:text-muted outline-none focus:border-brand-action';
+const labelCls = 'mb-1 block text-sm font-semibold text-ink';
 
 const ALL_KNOWN = [...AMENITY_CATEGORIES.flatMap((c) => c.items), ...SERVICE_OPTIONS.map((s) => s.id)];
 const RENT_CYCLES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
@@ -181,17 +182,19 @@ export default function EditListingForm({
   }
 
   if (authLoading || (!listing && !loadError)) {
-    return <p className="p-8 text-center text-sm text-zinc-500">Loading listing…</p>;
+    return <p className="p-8 text-center text-sm text-muted">Loading listing…</p>;
   }
   if (adminMode && (!user || user.role !== 'admin')) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <div className="text-5xl">🛡️</div>
-        <h1 className="mt-4 text-xl font-bold">Admins only</h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          This page edits an owner's listing as an admin. Log in with an admin account.
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-action">
+          <Lock size={40} strokeWidth={2} />
+        </div>
+        <h1 className="mt-4 font-display text-xl font-bold text-ink">Admins only</h1>
+        <p className="mt-2 text-sm text-muted">
+          This page edits an owner&apos;s listing as an admin. Log in with an admin account.
         </p>
-        <Link href="/admin" className="mt-6 inline-block font-medium text-brand-600 hover:underline">
+        <Link href="/admin" className="mt-6 inline-block font-medium text-brand-link hover:underline">
           ← Back to admin panel
         </Link>
       </div>
@@ -200,11 +203,13 @@ export default function EditListingForm({
   if (loadError || !listing) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <div className="text-5xl">🔍</div>
-        <h1 className="mt-4 text-xl font-bold">{loadError || 'Listing not found'}</h1>
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-action">
+          <Search size={40} strokeWidth={2} />
+        </div>
+        <h1 className="mt-4 font-display text-xl font-bold text-ink">{loadError || 'Listing not found'}</h1>
         <Link
           href={adminMode ? '/admin' : '/owner'}
-          className="mt-6 inline-block font-medium text-brand-600 hover:underline"
+          className="mt-6 inline-block font-medium text-brand-link hover:underline"
         >
           {adminMode ? '← Back to admin panel' : '← Back to dashboard'}
         </Link>
@@ -214,10 +219,12 @@ export default function EditListingForm({
   if (!adminMode && user && listing.owner_id !== user.id) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <div className="text-5xl">🔒</div>
-        <h1 className="mt-4 text-xl font-bold">This isn't your listing</h1>
-        <p className="mt-2 text-sm text-zinc-500">You can only edit properties you own.</p>
-        <Link href="/owner" className="mt-6 inline-block font-medium text-brand-600 hover:underline">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-action">
+          <Lock size={40} strokeWidth={2} />
+        </div>
+        <h1 className="mt-4 font-display text-xl font-bold text-ink">This isn&apos;t your listing</h1>
+        <p className="mt-2 text-sm text-muted">You can only edit properties you own.</p>
+        <Link href="/owner" className="mt-6 inline-block font-medium text-brand-link hover:underline">
           ← Back to dashboard
         </Link>
       </div>
@@ -227,18 +234,18 @@ export default function EditListingForm({
   if (saved) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-4xl dark:bg-green-900">
-          ✓
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-700">
+          <CircleCheckBig size={40} strokeWidth={2} />
         </div>
-        <h1 className="mt-4 text-2xl font-bold">Changes saved!</h1>
+        <h1 className="mt-4 font-display text-2xl font-bold text-ink">Changes saved!</h1>
         {adminMode ? (
-          <p className="mt-2 text-zinc-500">
+          <p className="mt-2 text-muted">
             The listing was updated as an admin edit, so its status is{' '}
             <b>unchanged</b> — a live listing stays live and a pending one stays
             pending. No re-verification needed.
           </p>
         ) : (
-          <p className="mt-2 text-zinc-500">
+          <p className="mt-2 text-muted">
             Your listing has been sent for <b>re-verification</b>. It stays hidden
             from tenants until an admin approves the changes — usually within
             24–48 hours.
@@ -246,7 +253,7 @@ export default function EditListingForm({
         )}
         <Link
           href={adminMode ? '/admin' : '/owner'}
-          className="mt-6 inline-block rounded-2xl bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700"
+          className="mt-6 inline-flex h-[46px] items-center rounded-lg bg-brand-action px-8 font-semibold text-on-dark hover:opacity-90"
         >
           {adminMode ? 'Back to admin panel' : 'Back to dashboard'}
         </Link>
@@ -259,13 +266,13 @@ export default function EditListingForm({
         <div>
           <Link
             href={adminMode ? '/admin' : '/owner'}
-            className="text-sm font-medium text-brand-600 hover:underline"
+            className="text-sm font-medium text-brand-link hover:underline"
           >
             {adminMode ? '← Admin panel' : '← Dashboard'}
           </Link>
-          <h1 className="mt-2 text-2xl font-bold">Edit listing</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium dark:bg-zinc-800">
+          <h1 className="mt-2 font-display text-2xl font-bold text-ink">Edit listing</h1>
+          <p className="mt-1 text-sm text-muted">
+            <span className="rounded-full bg-bg px-2 py-0.5 text-xs font-medium text-ink">
               {TYPE_LABELS[listing.type]}
             </span>{' '}
             ·{' '}
@@ -277,7 +284,7 @@ export default function EditListingForm({
 
         {/* Basics */}
         <section className="space-y-4">
-          <h2 className="text-lg font-bold">Basics</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Basics</h2>
           <div>
             <label className={labelCls}>Property name</label>
             <input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
@@ -325,16 +332,16 @@ export default function EditListingForm({
 
         {/* Rooms / spaces */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">{isCustomUnits ? 'Spaces & pricing' : 'Rooms & beds'}</h2>
+          <h2 className="font-display text-lg font-bold text-ink">{isCustomUnits ? 'Spaces & pricing' : 'Rooms & beds'}</h2>
           {rooms.map((r, i) => (
-            <div key={i} className="space-y-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+            <div key={i} className="space-y-3 rounded-xl border border-line bg-white p-4">
               <div className="flex items-center justify-between">
-                <span className="font-semibold">
+                <span className="font-semibold text-ink">
                   {isCustomUnits ? r.label || 'Space' : ROOM_LABELS[r.room_type]}
                 </span>
                 {rooms.length > 1 && (
                   <button type="button" onClick={() => setRooms(rooms.filter((_, idx) => idx !== i))}
-                    className="text-sm font-medium text-red-600 hover:underline">
+                    className="text-sm font-medium text-red-text hover:underline">
                     Remove
                   </button>
                 )}
@@ -343,10 +350,10 @@ export default function EditListingForm({
                 <>
                   <input value={r.label ?? ''} onChange={(e) => patchRoom(i, { label: e.target.value })}
                     placeholder="Space name — e.g. Master bedroom" className={inputCls} />
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={r.occupied_beds === 0}
                       onChange={(e) => patchRoom(i, { occupied_beds: e.target.checked ? 0 : 1 })}
-                      className="h-4 w-4" />
+                      className="h-4 w-4 accent-[#0A7C77]" />
                     Available for booking
                   </label>
                 </>
@@ -395,14 +402,14 @@ export default function EditListingForm({
           {!isCustomUnits && (
             <button type="button"
               onClick={() => setRooms([...rooms, { room_type: 'double', label: null, total_beds: 4, occupied_beds: 0, rent_per_bed: 7000, deposit: 7000 }])}
-              className="rounded-xl border border-dashed border-zinc-300 px-4 py-2 text-sm font-semibold hover:border-brand-500 dark:border-zinc-700">
+              className="h-10 rounded-lg border border-dashed border-line px-4 text-sm font-semibold text-ink hover:border-brand-action">
               + Add room type
             </button>
           )}
           {listing.type === 'flat' && (
             <button type="button"
               onClick={() => setRooms([...rooms, { room_type: 'single', label: '', total_beds: 1, occupied_beds: 0, rent_per_bed: 8000, deposit: 16000 }])}
-              className="rounded-xl border border-dashed border-zinc-300 px-4 py-2 text-sm font-semibold hover:border-brand-500 dark:border-zinc-700">
+              className="h-10 rounded-lg border border-dashed border-line px-4 text-sm font-semibold text-ink hover:border-brand-action">
               + Add space
             </button>
           )}
@@ -410,15 +417,15 @@ export default function EditListingForm({
 
         {/* Photos */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">Photos</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Photos</h2>
           <div className="flex flex-wrap gap-3">
             {photos.map((url) => (
               <div key={url} className="relative h-24 w-24 overflow-hidden rounded-xl">
                 <img src={url} alt="Listing photo" className="h-full w-full object-cover" />
                 <button type="button" aria-label="Remove photo"
                   onClick={() => setPhotos(photos.filter((p) => p !== url))}
-                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs text-white">
-                  ✕
+                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-on-dark">
+                  <X size={16} strokeWidth={2} />
                 </button>
               </div>
             ))}
@@ -427,13 +434,13 @@ export default function EditListingForm({
                 <img src={p.preview} alt="New listing photo" className="h-full w-full object-cover" />
                 <button type="button" aria-label="Remove new photo"
                   onClick={() => setNewPhotos(newPhotos.filter((_, idx) => idx !== i))}
-                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs text-white">
-                  ✕
+                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-on-dark">
+                  <X size={16} strokeWidth={2} />
                 </button>
               </div>
             ))}
             {photos.length + newPhotos.length < 8 && (
-              <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 text-2xl text-zinc-400 hover:border-brand-500 dark:border-zinc-700">
+              <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line text-2xl text-muted hover:border-brand-action">
                 +
                 <span className="text-xs font-medium">Add photo</span>
                 <input type="file" accept="image/*" multiple className="hidden"
@@ -449,17 +456,17 @@ export default function EditListingForm({
 
         {/* Amenities */}
         <section className="space-y-4">
-          <h2 className="text-lg font-bold">Amenities & services</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Amenities & services</h2>
           {AMENITY_CATEGORIES.map((cat) => (
             <div key={cat.title}>
-              <p className="mb-2 text-sm font-semibold text-zinc-500">{cat.title}</p>
+              <p className="mb-2 text-sm font-semibold text-muted">{cat.title}</p>
               <div className="flex flex-wrap gap-2">
                 {cat.items.map((a) => (
                   <button type="button" key={a} onClick={() => toggleAmenity(a)}
                     className={`rounded-full px-3 py-1.5 text-sm font-medium ${
                       amenities.includes(a)
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                        ? 'bg-brand-action text-on-dark'
+                        : 'bg-bg text-muted'
                     }`}>
                     {a}
                   </button>
@@ -468,22 +475,22 @@ export default function EditListingForm({
             </div>
           ))}
           <div>
-            <p className="mb-2 text-sm font-semibold text-zinc-500">Services</p>
+            <p className="mb-2 text-sm font-semibold text-muted">Services</p>
             <div className="flex flex-wrap gap-2">
               {SERVICE_OPTIONS.map((svc) => (
                 <button type="button" key={svc.id} title={svc.desc} onClick={() => toggleAmenity(svc.id)}
                   className={`rounded-full px-3 py-1.5 text-sm font-medium ${
                     amenities.includes(svc.id)
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                      ? 'bg-brand-action text-on-dark'
+                      : 'bg-bg text-muted'
                   }`}>
                   {svc.id}
                 </button>
               ))}
               {customAmenities.map((a) => (
                 <button type="button" key={a} onClick={() => toggleAmenity(a)}
-                  className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white">
-                  {a} ✕
+                  className="inline-flex items-center gap-1 rounded-full bg-brand-action px-3 py-1.5 text-sm font-medium text-on-dark">
+                  {a} <X size={16} strokeWidth={2} />
                 </button>
               ))}
             </div>
@@ -496,7 +503,7 @@ export default function EditListingForm({
                   if (v && !amenities.includes(v)) setAmenities([...amenities, v]);
                   setCustomAmenity('');
                 }}
-                className="shrink-0 rounded-xl border border-zinc-300 px-4 font-semibold dark:border-zinc-700">
+                className="h-[46px] shrink-0 rounded-lg border border-line bg-white px-4 font-semibold text-ink">
                 Add
               </button>
             </div>
@@ -505,25 +512,25 @@ export default function EditListingForm({
 
         {/* Rules */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">House rules</h2>
+          <h2 className="font-display text-lg font-bold text-ink">House rules</h2>
           <textarea value={rules} onChange={(e) => setRules(e.target.value)} rows={3}
             placeholder="e.g. No smoking; Gate closes by 11 PM" className={inputCls} />
-          <p className="text-xs text-zinc-400">Separate rules with a semicolon (;).</p>
+          <p className="text-xs text-muted">Separate rules with a semicolon (;).</p>
         </section>
 
         {error && (
-          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-text">
             {error}
           </p>
         )}
 
         <div className="flex gap-3 pb-8">
           <button type="button" onClick={() => router.push(adminMode ? '/admin' : '/owner')}
-            className="rounded-2xl border border-zinc-300 px-6 py-3.5 font-semibold dark:border-zinc-700">
+            className="h-[46px] rounded-lg border border-line bg-white px-6 font-semibold text-ink">
             Cancel
           </button>
           <button type="submit" disabled={saving}
-            className="flex-1 rounded-2xl bg-red-500 py-3.5 text-lg font-bold text-white hover:bg-red-600 disabled:opacity-50">
+            className="h-[46px] flex-1 rounded-lg bg-brand-action text-lg font-bold text-on-dark hover:opacity-90 disabled:opacity-50">
             {saving ? 'Saving…' : adminMode ? 'Save changes' : 'Save & send for verification'}
           </button>
         </div>

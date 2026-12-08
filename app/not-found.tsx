@@ -10,22 +10,22 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-lg px-4 py-24 text-center">
       <img src="/logo.png" alt="BachelorsNest logo" className="mx-auto h-20 w-auto" />
-      <p className="mt-6 text-6xl font-black tracking-tight text-brand-600">404</p>
-      <h1 className="mt-2 text-2xl font-bold">This nest is empty 🪹</h1>
-      <p className="mt-2 text-zinc-500">
-        The page you're looking for doesn't exist or may have moved. Let's get
-        you back to finding a stay.
+      <p className="mt-6 font-display text-6xl font-black tracking-tight text-brand-action">404</p>
+      <h1 className="mt-2 font-display text-2xl font-bold text-ink">This page doesn’t exist</h1>
+      <p className="mt-2 text-muted">
+        The link you followed may be broken, or the listing was removed. Try searching
+        instead — most stays are one search away.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700"
+          className="rounded-lg bg-brand-action px-6 py-3 font-semibold text-on-dark hover:opacity-90"
         >
           Go home
         </Link>
         <Link
           href="/search"
-          className="rounded-xl border border-zinc-300 px-6 py-3 font-semibold hover:border-brand-500 dark:border-zinc-700"
+          className="rounded-lg border border-line px-6 py-3 font-semibold text-ink hover:border-brand-action"
         >
           Find a stay
         </Link>

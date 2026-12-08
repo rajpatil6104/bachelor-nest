@@ -16,6 +16,12 @@ import {
 } from '@/lib/db';
 import { useAuth } from '@/lib/auth';
 import {
+  Check,
+  Mail,
+  Plus,
+  Users,
+} from 'lucide-react';
+import {
   FLATMATE_TAGS,
   FlatmateInterest,
   FlatmateKind,
@@ -23,7 +29,7 @@ import {
 } from '@/lib/types';
 
 const inputCls =
-  'w-full rounded-xl border border-zinc-200 px-3 py-2.5 outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-800';
+  'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink outline-none focus:border-brand-action';
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 const displayName = (full: string) => {
@@ -85,7 +91,6 @@ export default function FlatmatesPage() {
 
   useEffect(() => {
     loadAll(user?.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const interestedPostIds = useMemo(
@@ -213,8 +218,8 @@ export default function FlatmatesPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-3xl font-bold">Find a flatmate 🤝</h1>
-      <p className="mt-1 text-sm text-zinc-500">
+      <h1 className="flex items-center gap-2 font-display text-3xl font-bold text-ink"><Users className="h-7 w-7 text-brand-action" strokeWidth={2} />Find a flatmate</h1>
+      <p className="mt-1 text-sm text-muted">
         Have a spare bed or room? Looking for one? Post here, show interest,
         and contact details are shared only when both sides agree.
       </p>
@@ -224,8 +229,8 @@ export default function FlatmatesPage() {
         {(
           [
             ['all', 'All posts'],
-            ['have_room', '🏠 Has a room'],
-            ['need_room', '🔍 Needs a room'],
+            ['have_room', 'Has a room'],
+            ['need_room', 'Needs a room'],
           ] as const
         ).map(([v, label]) => (
           <button
@@ -233,8 +238,8 @@ export default function FlatmatesPage() {
             onClick={() => setKindFilter(v)}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
               kindFilter === v
-                ? 'bg-navy-800 text-white'
-                : 'border border-zinc-300 hover:border-brand-500 dark:border-zinc-700'
+                ? 'bg-brand-action text-on-dark'
+                : 'border border-line text-ink hover:border-brand-action'
             }`}
           >
             {label}
@@ -244,18 +249,18 @@ export default function FlatmatesPage() {
           value={cityFilter}
           onChange={(e) => setCityFilter(e.target.value)}
           placeholder="Filter by city…"
-          className="w-44 rounded-full border border-zinc-300 px-4 py-1.5 text-sm outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-900"
+          className="w-44 rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink outline-none focus:border-brand-action"
         />
         {user?.role === 'tenant' && (
           <button
             onClick={() => setShowForm((v) => !v)}
-            className="ml-auto rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="ml-auto flex items-center gap-1.5 rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-on-dark hover:opacity-90"
           >
-            {showForm ? 'Close' : '＋ Post yours'}
+            {showForm ? 'Close' : <><Plus className="h-4 w-4" strokeWidth={2} />Post yours</>}
           </button>
         )}
         {!user && (
-          <Link href="/login?next=/flatmates" className="ml-auto text-sm font-medium text-brand-600 hover:underline">
+          <Link href="/login?next=/flatmates" className="ml-auto text-sm font-medium text-brand-link hover:underline">
             Log in to post or show interest
           </Link>
         )}
@@ -263,26 +268,26 @@ export default function FlatmatesPage() {
 
       {/* Create form */}
       {showForm && user?.role === 'tenant' && (
-        <form onSubmit={handleCreate} className="mt-4 space-y-4 rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <form onSubmit={handleCreate} className="mt-4 space-y-4 rounded-xl border border-line bg-white p-5">
           <div className="grid gap-3 sm:grid-cols-2">
             {(
               [
-                ['need_room', '🔍 I need a room', 'Looking for a flatmate who has a space'],
-                ['have_room', '🏠 I have a room', 'I have a bed/room and need a flatmate'],
+                ['need_room', 'I need a room', 'Looking for a flatmate who has a space'],
+                ['have_room', 'I have a room', 'I have a bed/room and need a flatmate'],
               ] as const
             ).map(([v, title, desc]) => (
               <button
                 type="button"
                 key={v}
                 onClick={() => setKind(v)}
-                className={`rounded-2xl border-2 p-4 text-left ${
+                className={`rounded-xl border-2 p-4 text-left ${
                   kind === v
-                    ? 'border-brand-600 bg-brand-50 dark:bg-brand-950'
-                    : 'border-zinc-200 hover:border-zinc-300 dark:border-zinc-700'
+                    ? 'border-brand-action bg-brand-50'
+                    : 'border-line hover:border-brand-action'
                 }`}
               >
-                <p className="font-bold">{title}</p>
-                <p className="text-xs text-zinc-500">{desc}</p>
+                <p className="font-display font-bold text-ink">{title}</p>
+                <p className="text-xs text-muted">{desc}</p>
               </button>
             ))}
           </div>
@@ -311,8 +316,8 @@ export default function FlatmatesPage() {
                   onClick={() => setTags((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]))}
                   className={`rounded-full px-3 py-1.5 text-sm font-medium ${
                     tags.includes(t)
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                      ? 'bg-brand-action text-on-dark'
+                      : 'border border-line bg-bg text-muted'
                   }`}
                 >
                   {t}
@@ -320,8 +325,8 @@ export default function FlatmatesPage() {
               ))}
             </div>
           </div>
-          {formError && <p className="text-sm text-red-600">{formError}</p>}
-          <button type="submit" disabled={creating} className="rounded-2xl bg-brand-600 px-8 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+          {formError && <p className="text-sm text-red-text">{formError}</p>}
+          <button type="submit" disabled={creating} className="rounded-lg bg-brand-action px-8 py-3 font-semibold text-on-dark hover:opacity-90 disabled:opacity-50">
             {creating ? 'Posting…' : 'Post it'}
           </button>
         </form>
@@ -329,9 +334,9 @@ export default function FlatmatesPage() {
 
       {/* Browse */}
       {loading ? (
-        <p className="mt-8 text-zinc-500">Loading posts…</p>
+        <p className="mt-8 text-sm text-muted">Loading posts…</p>
       ) : filtered.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-zinc-500">
+        <p className="mt-8 rounded-xl border border-dashed border-line bg-white p-10 text-center text-muted">
           No posts match. Try another city — or be the first to post here.
         </p>
       ) : (
@@ -340,43 +345,43 @@ export default function FlatmatesPage() {
             const mine = user?.id === p.user_id;
             const sent = interestedPostIds.has(p.id);
             return (
-              <div key={p.id} className="flex flex-col rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div key={p.id} className="flex flex-col rounded-xl border border-line bg-white p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${kindBadge(p.kind)}`}>
-                    {p.kind === 'have_room' ? '🏠 Has a room' : '🔍 Needs a room'}
+                    {p.kind === 'have_room' ? 'Has a room' : 'Needs a room'}
                   </span>
                   {isMatch(p) && (
                     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-200">
-                      🎯 Matches your post
+                      Matches your post
                     </span>
                   )}
                 </div>
-                <h3 className="mt-3 font-bold">
+                <h3 className="mt-3 font-display font-bold text-ink">
                   {displayName(p.poster_name)}
-                  <span className="ml-2 text-sm font-medium text-zinc-500">
+                  <span className="ml-2 text-sm font-medium text-muted">
                     {p.locality ? `${p.locality}, ` : ''}{p.city}
                   </span>
                 </h3>
                 <p className="mt-1 text-sm">
-                  <span className="font-bold text-navy-900 dark:text-white">{inr(p.budget)}/mo</span>
-                  <span className="text-zinc-500">
+                  <span className="font-bold text-ink">{inr(p.budget)}/mo</span>
+                  <span className="text-muted">
                     {p.kind === 'have_room' ? ' rent for the space' : ' budget'}
                     {p.move_in ? ` · move-in ${p.move_in}` : ''}
                   </span>
                 </p>
-                {p.about && <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">{p.about}</p>}
+                {p.about && <p className="mt-2 text-sm leading-relaxed text-muted">{p.about}</p>}
                 {p.tags.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {p.tags.map((t) => (
-                      <span key={t} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{t}</span>
+                      <span key={t} className="rounded-full border border-line bg-bg px-2 py-0.5 text-xs text-muted">{t}</span>
                     ))}
                   </div>
                 )}
                 <div className="mt-4 flex-1" />
                 {mine ? (
-                  <p className="text-sm font-medium text-zinc-400">This is your post</p>
+                  <p className="text-sm font-medium text-grey-500">This is your post</p>
                 ) : sent ? (
-                  <p className="text-sm font-semibold text-green-600">✓ Interest sent</p>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-green-800 dark:text-green-200"><Check className="h-4 w-4" strokeWidth={2} />Interest sent</p>
                 ) : user?.role === 'tenant' ? (
                   interestFor === p.id ? (
                     <div className="space-y-2">
@@ -386,24 +391,24 @@ export default function FlatmatesPage() {
                         placeholder="Say hi (optional)…"
                         className={inputCls}
                       />
-                      {interestError && <p className="text-sm text-red-600">{interestError}</p>}
+                      {interestError && <p className="text-sm text-red-text">{interestError}</p>}
                       <div className="flex gap-2">
-                        <button onClick={() => handleInterest(p)} disabled={interestBusy} className="rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+                        <button onClick={() => handleInterest(p)} disabled={interestBusy} className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-on-dark hover:opacity-90 disabled:opacity-50">
                           {interestBusy ? 'Sending…' : 'Send interest'}
                         </button>
-                        <button onClick={() => setInterestFor(null)} className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-semibold dark:border-zinc-600">
+                        <button onClick={() => setInterestFor(null)} className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink">
                           Cancel
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <button onClick={() => setInterestFor(p.id)} className="self-start rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                      🤝 Show interest
+                    <button onClick={() => setInterestFor(p.id)} className="self-start rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-on-dark hover:opacity-90">
+                      Show interest
                     </button>
                   )
                 ) : (
                   !user && (
-                    <Link href="/login?next=/flatmates" className="text-sm font-medium text-brand-600 hover:underline">
+                    <Link href="/login?next=/flatmates" className="text-sm font-medium text-brand-link hover:underline">
                       Log in to show interest
                     </Link>
                   )
@@ -417,19 +422,19 @@ export default function FlatmatesPage() {
       {/* My posts + received interests */}
       {user?.role === 'tenant' && myPosts.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-xl font-bold">My posts</h2>
+          <h2 className="font-display text-xl font-bold text-ink">My posts</h2>
           <div className="mt-3 space-y-4">
             {myPosts.map((p) => (
-              <div key={p.id} className="rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div key={p.id} className="rounded-xl border border-line bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold">
+                  <p className="font-semibold text-ink">
                     <span className={`mr-2 rounded-full px-2.5 py-0.5 text-xs font-semibold ${kindBadge(p.kind)}`}>
-                      {p.kind === 'have_room' ? '🏠 Has a room' : '🔍 Needs a room'}
+                      {p.kind === 'have_room' ? 'Has a room' : 'Needs a room'}
                     </span>
                     {p.locality ? `${p.locality}, ` : ''}{p.city} · {inr(p.budget)}/mo
                   </p>
                   <div className="flex items-center gap-2 text-sm">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${p.status === 'open' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${p.status === 'open' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
                       {p.status}
                     </span>
                     <button
@@ -443,7 +448,7 @@ export default function FlatmatesPage() {
                             : [{ ...p, status: 'open' }, ...prev]
                         );
                       }}
-                      className="font-medium text-brand-600 hover:underline"
+                      className="font-medium text-brand-link hover:underline"
                     >
                       {p.status === 'open' ? 'Close post' : 'Reopen'}
                     </button>
@@ -453,39 +458,39 @@ export default function FlatmatesPage() {
                         setMyPosts((prev) => prev.filter((x) => x.id !== p.id));
                         setPosts((prev) => prev.filter((x) => x.id !== p.id));
                       }}
-                      className="font-medium text-red-600 hover:underline"
+                      className="font-medium text-red-text hover:underline"
                     >
                       Delete
                     </button>
                   </div>
                 </div>
                 {(received[p.id] ?? []).length > 0 && (
-                  <div className="mt-3 space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                  <div className="mt-3 space-y-2 border-t border-line pt-3">
                     {(received[p.id] ?? []).map((i) => (
                       <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span>
                           <b>{displayName(i.seeker_name)}</b>
-                          {i.message ? <span className="text-zinc-500"> — “{i.message}”</span> : ''}
+                          {i.message ? <span className="text-muted"> — “{i.message}”</span> : ''}
                           {i.status !== 'pending' && (
-                            <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${i.status === 'accepted' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'}`}>
+                            <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${i.status === 'accepted' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
                               {i.status}
                             </span>
                           )}
                         </span>
                         {i.status === 'pending' ? (
                           <span className="flex gap-2">
-                            <button onClick={() => handleModerate(p.id, i.id, 'accepted')} className="rounded-full bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700">
+                            <button onClick={() => handleModerate(p.id, i.id, 'accepted')} className="rounded-lg bg-green-solid px-3 py-1 text-xs font-semibold text-on-dark hover:opacity-90">
                               Accept
                             </button>
-                            <button onClick={() => handleModerate(p.id, i.id, 'declined')} className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-semibold dark:border-zinc-600">
+                            <button onClick={() => handleModerate(p.id, i.id, 'declined')} className="rounded-lg border border-line px-3 py-1 text-xs font-semibold text-ink">
                               Decline
                             </button>
                           </span>
                         ) : i.status === 'accepted' ? (
                           contacts[i.id] ? (
-                            <span className="font-medium text-brand-700 dark:text-brand-300">📧 {contacts[i.id]}</span>
+                            <span className="flex items-center gap-1.5 font-medium text-brand-ink"><Mail className="h-4 w-4" strokeWidth={2} />{contacts[i.id]}</span>
                           ) : (
-                            <button onClick={() => revealContact(i.id)} className="font-medium text-brand-600 hover:underline">
+                            <button onClick={() => revealContact(i.id)} className="font-medium text-brand-link hover:underline">
                               Show contact
                             </button>
                           )
@@ -503,26 +508,26 @@ export default function FlatmatesPage() {
       {/* Interests I sent */}
       {user?.role === 'tenant' && myInterests.length > 0 && (
         <section className="mt-10 pb-8">
-          <h2 className="text-xl font-bold">Interests I sent</h2>
+          <h2 className="font-display text-xl font-bold text-ink">Interests I sent</h2>
           <div className="mt-3 space-y-3">
             {myInterests.map((i) => (
-              <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+              <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-4">
                 <p className="text-sm">
                   <b>{i.poster_name ? displayName(i.poster_name) : 'Poster'}</b>{' '}
-                  <span className="text-zinc-500">
+                  <span className="text-muted">
                     · {i.post_locality ? `${i.post_locality}, ` : ''}{i.post_city} · {i.post_budget ? inr(i.post_budget) : ''}/mo
                   </span>
                 </p>
                 {i.status === 'accepted' ? (
                   contacts[i.id] ? (
-                    <span className="text-sm font-medium text-brand-700 dark:text-brand-300">📧 {contacts[i.id]}</span>
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-brand-ink"><Mail className="h-4 w-4" strokeWidth={2} />{contacts[i.id]}</span>
                   ) : (
-                    <button onClick={() => revealContact(i.id)} className="rounded-full bg-green-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-700">
-                      🎉 Accepted — show contact
+                    <button onClick={() => revealContact(i.id)} className="rounded-lg bg-green-solid px-4 py-2 text-sm font-semibold text-on-dark hover:opacity-90">
+                      Accepted — show contact
                     </button>
                   )
                 ) : (
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${i.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200' : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${i.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200' : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
                     {i.status}
                   </span>
                 )}

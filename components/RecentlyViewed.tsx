@@ -32,7 +32,7 @@ export default function RecentlyViewed() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pb-12">
-      <h2 className="mb-6 text-2xl font-bold">Recently viewed 👀</h2>
+      <h2 className="mb-6 font-display text-2xl font-bold text-ink">Recently viewed</h2>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {listings.map((l, i) => (
           <ListingCard key={l.id} listing={l} index={i} />

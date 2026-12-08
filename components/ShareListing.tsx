@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Check, Link2, MessageCircle, Share, Share2 } from 'lucide-react';
 
 // Share a listing: WhatsApp (how housing actually gets shared in India),
 // copy-link with feedback, and the native share sheet where available.
@@ -28,7 +29,7 @@ export default function ShareListing({
     typeof window !== 'undefined'
       ? `${window.location.origin}/listing/${listingId}`
       : `/listing/${listingId}`;
-  const text = `Check out ${title} on BachelorsNest — bachelor-friendly stay with live vacancy 🏠`;
+  const text = `Check out ${title} on BachelorsNest — bachelor-friendly stay with live vacancy`;
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -59,33 +60,37 @@ export default function ShareListing({
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label="Share this listing"
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-300 text-lg transition hover:border-brand-500 hover:text-brand-600 dark:border-zinc-700"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink transition hover:border-brand-action hover:text-brand-action"
       >
-        🔗
+        <Share2 size={20} strokeWidth={2} aria-hidden />
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+        <div className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-white shadow-xl">
           <a
             href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink hover:bg-neutral-100"
           >
-            <span className="text-base">💬</span> Share on WhatsApp
+            <MessageCircle size={16} strokeWidth={2} aria-hidden /> Share on WhatsApp
           </a>
           <button
             onClick={copyLink}
-            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-ink hover:bg-neutral-100"
           >
-            <span className="text-base">{copied ? '✅' : '📋'}</span>
+            {copied ? (
+              <Check size={16} strokeWidth={2} aria-hidden className="text-green-700" />
+            ) : (
+              <Link2 size={16} strokeWidth={2} aria-hidden />
+            )}
             {copied ? 'Link copied!' : 'Copy link'}
           </button>
           {canNativeShare && (
             <button
               onClick={nativeShare}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-ink hover:bg-neutral-100"
             >
-              <span className="text-base">↗️</span> More options…
+              <Share size={16} strokeWidth={2} aria-hidden /> More options…
             </button>
           )}
         </div>

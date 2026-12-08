@@ -33,11 +33,11 @@ Enter this 6-digit code in the app to verify your email:
 </p>
 <div style="font-size:38px;letter-spacing:14px;font-weight:bold;color:#04334B;background-color:#f0fafa;border-radius:14px;padding:18px 12px 18px 26px;margin:20px 0;font-family:Arial,Helvetica,sans-serif;">${code}</div>
 <p style="color:#9ca3af;font-size:13px;margin:0;font-family:Arial,Helvetica,sans-serif;">
-This code expires in 10 minutes. If you didn't request this, you can safely ignore this email.
+This code expires in 10 minutes. Never share this code with anyone — BachelorsNest will never ask for it. If you didn't request this, you can safely ignore this email.
 </p>
 </td></tr>
 <tr><td align="center" style="padding:16px 36px 32px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9ca3af;">
-— Team BachelorsNest 🪹
+— Team BachelorsNest
 </td></tr>
 </table>
 </td></tr>

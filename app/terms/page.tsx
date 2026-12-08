@@ -59,10 +59,9 @@ export default function TermsPage() {
 
       <LegalSection heading="What “verified” means">
         <p>
-          A “verified owner” means we checked the government ID they submitted against their
-          account. It does not guarantee the property, the owner, or your experience. Always
-          visit a stay in person and satisfy yourself before paying anyone anything — and
-          never pay through anyone claiming to represent BachelorsNest.
+          Verified means we checked the owner&apos;s government ID before they could list. It
+          is not a guarantee of the stay, the owner, or the listing. Always visit a place
+          before paying anything, and never pay in advance.
         </p>
       </LegalSection>
 

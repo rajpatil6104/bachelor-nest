@@ -74,6 +74,7 @@ export default function PrivacyPage() {
 
       <LegalSection heading="Money stays between you and the owner">
         <p>
+          We never collect rent or deposits, so we never store your payment details.
           BachelorsNest never collects rent, deposits or any other payment, and we never ask
           for your bank, card or UPI details. Any payment happens directly between the tenant
           and the owner, outside this platform. If anyone claiming to be BachelorsNest asks you
